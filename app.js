@@ -2,11 +2,14 @@
   "use strict";
 
   const STORAGE_KEY = "mi_biblioteca_personal_v1";
+  const THEME_KEY = "mi_biblioteca_theme_v1";
   const FONT_CLASS_MAP = {
     "Patrick Hand": "font-patrick",
     "Caveat": "font-caveat",
     "Kalam": "font-kalam",
     "Architects Daughter": "font-architects",
+    "Lora": "font-lora",
+    "Inter": "font-inter",
   };
 
   const state = {
@@ -21,6 +24,10 @@
     editingBookId: null,
     saveTimer: null,
     searchQuery: "",
+    drawMode: false,
+    drawEraser: false,
+    drawSize: 4,
+    drawHistory: new Map(),
   };
 
   // ==================== DOM ELEMENTS ====================
@@ -59,6 +66,12 @@
   const fontSelect = document.getElementById("font-select");
   const inkCustomColor = document.getElementById("ink-custom-color");
   const sizeSelect = document.getElementById("size-select");
+  const blockSelect = document.getElementById("block-select");
+  const themeSelect = document.getElementById("library-theme-select");
+  const btnToggleDraw = document.getElementById("btn-toggle-draw");
+  const drawControls = document.getElementById("draw-controls");
+  const drawSizeSelect = document.getElementById("draw-size");
+  const btnDrawEraser = document.getElementById("btn-draw-eraser");
 
   // ==================== UTILIDADES ====================
   function uid(prefix = "id") {
@@ -574,9 +587,50 @@
     renderPageIndex();
   }
 
+  function countWordsFromHtml(html) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = html || "";
+    const text = (tmp.textContent || "").trim();
+    if (!text) return 0;
+    return text.split(/\s+/).filter(Boolean).length;
+  }
+
+  function applyLibraryTheme(themeName) {
+    const theme = themeName || "wood-classic";
+    document.body.dataset.theme = theme;
+    if (themeSelect) themeSelect.value = theme;
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Ignorar
+    }
+  }
+
+  function createChecklistRow(text = "", checked = false) {
+    const row = document.createElement("div");
+    row.className = `checklist-row${checked ? " is-checked" : ""}`;
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.className = "paper-checkbox";
+    cb.contentEditable = "false";
+    if (checked) {
+      cb.checked = true;
+      cb.setAttribute("checked", "");
+    }
+
+    const span = document.createElement("span");
+    span.className = "checklist-text";
+    span.textContent = text;
+
+    row.appendChild(cb);
+    row.appendChild(span);
+    return row;
+  }
+
   function createPaperPageElement(book, page, pageNum, totalPages) {
     const pageEl = document.createElement("section");
-    pageEl.className = `paper-page ${FONT_CLASS_MAP[page.font] || "font-patrick"}`;
+    pageEl.className = `paper-page ${FONT_CLASS_MAP[page.font] || "font-patrick"}${state.drawMode ? " is-drawing" : ""}${state.drawEraser ? " is-erasing" : ""}`;
     pageEl.dataset.paper = book.paperStyle || "lined";
     pageEl.dataset.tool = page.tool || "pen";
     pageEl.dataset.pageId = page.id;
@@ -588,15 +642,30 @@
     titleInput.placeholder = "Título del tema o sección...";
     titleInput.value = page.title || "";
 
+    const writingArea = document.createElement("div");
+    writingArea.className = "page-writing-area";
+
     const bodyEditor = document.createElement("div");
     bodyEditor.className = "page-body-editor";
     bodyEditor.contentEditable = "true";
     bodyEditor.spellcheck = true;
     bodyEditor.innerHTML = page.content || "";
 
+    const drawCanvas = document.createElement("canvas");
+    drawCanvas.className = "page-drawing-canvas";
+
+    writingArea.appendChild(bodyEditor);
+    writingArea.appendChild(drawCanvas);
+
     const footer = document.createElement("div");
     footer.className = "page-footer";
-    footer.innerHTML = `<span>Página ${pageNum}</span>`;
+    const metaSpan = document.createElement("span");
+    const updateWordCount = () => {
+      const words = countWordsFromHtml(bodyEditor.innerHTML);
+      metaSpan.textContent = `Página ${pageNum} · ${words} ${words === 1 ? "palabra" : "palabras"}`;
+    };
+    updateWordCount();
+    footer.appendChild(metaSpan);
 
     if (totalPages > 1) {
       const delBtn = document.createElement("button");
@@ -626,13 +695,171 @@
     bodyEditor.addEventListener("input", () => {
       page.content = bodyEditor.innerHTML;
       book.updatedAt = new Date().toISOString();
+      updateWordCount();
       scheduleSave();
     });
 
+    // Casillas de verificación interactivas
+    bodyEditor.addEventListener("change", (e) => {
+      const cb = e.target.closest(".paper-checkbox");
+      if (!cb) return;
+      cb.toggleAttribute("checked", cb.checked);
+      const row = cb.closest(".checklist-row");
+      if (row) row.classList.toggle("is-checked", cb.checked);
+      page.content = bodyEditor.innerHTML;
+      book.updatedAt = new Date().toISOString();
+      scheduleSave();
+    });
+
+    // Enter inteligente dentro de casillas de verificación
+    bodyEditor.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const anchorEl = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+      const row = anchorEl?.closest?.(".checklist-row");
+      if (!row) return;
+
+      e.preventDefault();
+      const textEl = row.querySelector(".checklist-text");
+      const currentText = (textEl?.textContent || "").trim();
+
+      if (!currentText) {
+        const p = document.createElement("p");
+        p.innerHTML = "<br>";
+        row.replaceWith(p);
+        const r = document.createRange();
+        r.setStart(p, 0);
+        r.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(r);
+      } else {
+        const nextRow = createChecklistRow(" ", false);
+        row.insertAdjacentElement("afterend", nextRow);
+        const nextText = nextRow.querySelector(".checklist-text");
+        nextText.textContent = "";
+        const r = document.createRange();
+        r.setStart(nextText, 0);
+        r.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
+      page.content = bodyEditor.innerHTML;
+      book.updatedAt = new Date().toISOString();
+      updateWordCount();
+      scheduleSave();
+    });
+
+    setupPageDrawingCanvas(drawCanvas, writingArea, book, page, markFocused);
+
     pageEl.appendChild(titleInput);
-    pageEl.appendChild(bodyEditor);
+    pageEl.appendChild(writingArea);
     pageEl.appendChild(footer);
     return pageEl;
+  }
+
+  function setupPageDrawingCanvas(canvas, container, book, page, onFocusPage) {
+    const ctx = canvas.getContext("2d");
+    let isDrawing = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    const pushHistory = () => {
+      const stack = state.drawHistory.get(page.id) || [];
+      stack.push(page.drawing || "");
+      if (stack.length > 20) stack.shift();
+      state.drawHistory.set(page.id, stack);
+    };
+
+    const restoreDrawing = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!page.drawing) return;
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      };
+      img.src = page.drawing;
+    };
+
+    const syncCanvasSize = () => {
+      const w = Math.max(1, Math.round(container.clientWidth));
+      const h = Math.max(1, Math.round(container.clientHeight));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        restoreDrawing();
+      }
+    };
+
+    requestAnimationFrame(syncCanvasSize);
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(syncCanvasSize);
+      ro.observe(container);
+    }
+
+    const getPoint = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+        y: ((e.clientY - rect.top) / rect.height) * canvas.height,
+      };
+    };
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!state.drawMode) return;
+      onFocusPage();
+      pushHistory();
+      isDrawing = true;
+      canvas.setPointerCapture(e.pointerId);
+      const pt = getPoint(e);
+      lastX = pt.x;
+      lastY = pt.y;
+
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, (state.drawEraser ? state.drawSize * 2 : state.drawSize) / 2, 0, Math.PI * 2);
+      if (state.drawEraser) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = "rgba(0,0,0,1)";
+      } else {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = page.inkColor || "#1b3b82";
+      }
+      ctx.fill();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isDrawing || !state.drawMode) return;
+      const pt = getPoint(e);
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(pt.x, pt.y);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (state.drawEraser) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.lineWidth = state.drawSize * 3;
+        ctx.strokeStyle = "rgba(0,0,0,1)";
+      } else {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.lineWidth = state.drawSize;
+        ctx.strokeStyle = page.inkColor || "#1b3b82";
+      }
+      ctx.stroke();
+      lastX = pt.x;
+      lastY = pt.y;
+    });
+
+    const finishStroke = () => {
+      if (!isDrawing) return;
+      isDrawing = false;
+      ctx.globalCompositeOperation = "source-over";
+      page.drawing = canvas.toDataURL("image/png");
+      book.updatedAt = new Date().toISOString();
+      scheduleSave();
+    };
+
+    canvas.addEventListener("pointerup", finishStroke);
+    canvas.addEventListener("pointercancel", finishStroke);
   }
 
   function syncToolbarWithFocusedPage() {
@@ -943,10 +1170,148 @@
       applyCommand("fontSize", sizeSelect.value);
       sizeSelect.value = "";
     });
+
+    // Estilo de bloque (Párrafo, Título, Subtítulo, Cita)
+    if (blockSelect) {
+      blockSelect.addEventListener("change", () => {
+        applyCommand("formatBlock", blockSelect.value);
+      });
+    }
+
+    // Insertar casilla de verificación
+    const btnChecklist = document.getElementById("btn-insert-checklist");
+    if (btnChecklist) {
+      btnChecklist.addEventListener("mousedown", (e) => e.preventDefault());
+      btnChecklist.addEventListener("click", () => {
+        const editor = getActiveBodyEditor();
+        const page = getFocusedPage();
+        if (!editor || !page) return;
+        editor.focus();
+
+        const row = createChecklistRow("", false);
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount && editor.contains(sel.anchorNode)) {
+          const range = sel.getRangeAt(0);
+          range.collapse(false);
+          range.insertNode(row);
+        } else {
+          editor.appendChild(row);
+        }
+
+        const textSpan = row.querySelector(".checklist-text");
+        const r = document.createRange();
+        r.setStart(textSpan, 0);
+        r.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(r);
+
+        page.content = editor.innerHTML;
+        scheduleSave();
+      });
+    }
+
+    // Insertar separador horizontal
+    const btnHr = document.getElementById("btn-insert-hr");
+    if (btnHr) {
+      btnHr.addEventListener("mousedown", (e) => e.preventDefault());
+      btnHr.addEventListener("click", () => applyCommand("insertHorizontalRule"));
+    }
+
+    // Modo Dibujo
+    if (btnToggleDraw) {
+      btnToggleDraw.addEventListener("click", () => {
+        state.drawMode = !state.drawMode;
+        btnToggleDraw.classList.toggle("is-active-draw", state.drawMode);
+        drawControls?.classList.toggle("hidden", !state.drawMode);
+        document.querySelectorAll(".paper-page").forEach((el) => {
+          el.classList.toggle("is-drawing", state.drawMode);
+        });
+      });
+    }
+
+    if (drawSizeSelect) {
+      drawSizeSelect.addEventListener("change", () => {
+        state.drawSize = Number(drawSizeSelect.value) || 4;
+      });
+    }
+
+    if (btnDrawEraser) {
+      btnDrawEraser.addEventListener("click", () => {
+        state.drawEraser = !state.drawEraser;
+        btnDrawEraser.classList.toggle("active", state.drawEraser);
+        document.querySelectorAll(".paper-page").forEach((el) => {
+          el.classList.toggle("is-erasing", state.drawEraser);
+        });
+      });
+    }
+
+    const btnDrawUndo = document.getElementById("btn-draw-undo");
+    if (btnDrawUndo) {
+      btnDrawUndo.addEventListener("click", () => {
+        const page = getFocusedPage();
+        if (!page) return;
+        const stack = state.drawHistory.get(page.id);
+        if (!stack || stack.length === 0) return;
+        page.drawing = stack.pop() || "";
+        const canvas = document.querySelector(`.paper-page[data-page-id="${page.id}"] .page-drawing-canvas`);
+        if (canvas) {
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (page.drawing) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            img.src = page.drawing;
+          }
+        }
+        scheduleSave();
+      });
+    }
+
+    const btnDrawClear = document.getElementById("btn-draw-clear");
+    if (btnDrawClear) {
+      btnDrawClear.addEventListener("click", () => {
+        const page = getFocusedPage();
+        if (!page) return;
+        if (!confirm("¿Borrar el dibujo de esta página?")) return;
+        const stack = state.drawHistory.get(page.id) || [];
+        stack.push(page.drawing || "");
+        state.drawHistory.set(page.id, stack);
+        page.drawing = "";
+        const canvas = document.querySelector(`.paper-page[data-page-id="${page.id}"] .page-drawing-canvas`);
+        if (canvas) {
+          canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+        }
+        scheduleSave();
+      });
+    }
+
+    // Selector de tema de biblioteca
+    if (themeSelect) {
+      themeSelect.addEventListener("change", () => {
+        applyLibraryTheme(themeSelect.value);
+      });
+    }
+
+    // Atajo Ctrl+S para guardar al instante
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (state.activeBookId) {
+          setSaveStatus("Guardando...", true);
+          persistNow();
+        }
+      }
+    });
   }
 
   // ==================== INICIO ====================
   async function main() {
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      applyLibraryTheme(savedTheme || "wood-classic");
+    } catch {
+      applyLibraryTheme("wood-classic");
+    }
     bindEvents();
     await initStorage();
     renderLibrary();

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@500;700&family=Inter:wght@400;600;700&family=Kalam:wght@400;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -32,6 +32,17 @@
             placeholder="Buscar libro o tema..."
             autocomplete="off"
           />
+        </div>
+
+        <div class="theme-picker">
+          <label for="library-theme-select" class="sr-only">Tema de la biblioteca</label>
+          <select id="library-theme-select" class="theme-select" title="Cambiar temática de la biblioteca">
+            <option value="wood-classic">🪵 Estudio Clásico</option>
+            <option value="midnight-ink">🌙 Noche Minimalista</option>
+            <option value="ivory-marble">🏛️ Galería Clara</option>
+            <option value="botanical-green">🌿 Biblioteca Botánica</option>
+            <option value="vintage-sepia">📜 Archivo Vintage</option>
+          </select>
         </div>
 
         <span id="storage-badge" class="storage-badge" title="Estado de guardado">
@@ -93,14 +104,16 @@
           </button>
         </div>
 
-        <!-- Tipografía manuscrita -->
+        <!-- Tipografía manuscrita y de libro -->
         <div class="tool-group">
           <label class="tool-label" for="font-select">Letra:</label>
-          <select id="font-select" class="tool-select" title="Tipo de letra manuscrita">
+          <select id="font-select" class="tool-select" title="Tipo de letra">
             <option value="Patrick Hand">Patrick Hand (Imprenta)</option>
             <option value="Caveat">Caveat (Cursiva fluida)</option>
             <option value="Kalam">Kalam (Tinta firme)</option>
             <option value="Architects Daughter">Architects (Apuntes)</option>
+            <option value="Lora">Lora (Libro / Editorial)</option>
+            <option value="Inter">Inter (Limpia / Listas)</option>
           </select>
         </div>
 
@@ -130,22 +143,49 @@
           </div>
         </div>
 
-        <!-- Formato de texto normal -->
+        <!-- Formato de texto tipo Word -->
         <div class="tool-group">
+          <select id="block-select" class="tool-select tool-select-sm" title="Estilo de párrafo">
+            <option value="p">Párrafo</option>
+            <option value="h2">Título</option>
+            <option value="h3">Subtítulo</option>
+            <option value="blockquote">Cita</option>
+          </select>
           <button class="tool-btn fmt-btn" data-cmd="bold" title="Negrita (Ctrl+B)"><b>N</b></button>
           <button class="tool-btn fmt-btn" data-cmd="italic" title="Cursiva (Ctrl+I)"><i>C</i></button>
           <button class="tool-btn fmt-btn" data-cmd="underline" title="Subrayado (Ctrl+U)"><u>S</u></button>
-          <button class="tool-btn fmt-btn" data-cmd="insertUnorderedList" title="Lista con viñetas">• Lista</button>
-          <button class="tool-btn fmt-btn" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button>
+          <button class="tool-btn fmt-btn" data-cmd="strikeThrough" title="Tachado"><s>T</s></button>
+          <button class="tool-btn fmt-btn" data-cmd="insertUnorderedList" title="Lista con viñetas">•</button>
+          <button class="tool-btn fmt-btn" data-cmd="insertOrderedList" title="Lista numerada">1.</button>
+          <button class="tool-btn" id="btn-insert-checklist" title="Insertar casilla de verificación">☑ Casilla</button>
+          <button class="tool-btn fmt-btn" data-cmd="justifyLeft" title="Alinear a la izquierda">⯇</button>
+          <button class="tool-btn fmt-btn" data-cmd="justifyCenter" title="Centrar">⯀</button>
+          <button class="tool-btn fmt-btn" data-cmd="justifyFull" title="Justificar">☰</button>
+          <button class="tool-btn" id="btn-insert-hr" title="Insertar línea divisoria">—</button>
           <select id="size-select" class="tool-select tool-select-sm" title="Tamaño del texto seleccionado">
             <option value="">Tamaño</option>
+            <option value="2">Pequeño</option>
             <option value="3">Normal</option>
             <option value="4">Mediano</option>
-            <option value="5">Subtítulo</option>
-            <option value="2">Pequeño</option>
+            <option value="5">Grande</option>
           </select>
           <button class="tool-btn fmt-btn" data-cmd="undo" title="Deshacer">↶</button>
           <button class="tool-btn fmt-btn" data-cmd="redo" title="Rehacer">↷</button>
+        </div>
+
+        <!-- Dibujo libre sobre la hoja -->
+        <div class="tool-group draw-group">
+          <button class="tool-btn" id="btn-toggle-draw" title="Activar/desactivar dibujo sobre la hoja">🎨 Dibujar</button>
+          <div id="draw-controls" class="draw-controls hidden">
+            <select id="draw-size" class="tool-select tool-select-sm" title="Grosor del trazo">
+              <option value="2">Fino</option>
+              <option value="4" selected>Medio</option>
+              <option value="8">Grueso</option>
+            </select>
+            <button class="tool-btn" id="btn-draw-eraser" title="Borrador de dibujo">🧹</button>
+            <button class="tool-btn" id="btn-draw-undo" title="Deshacer último trazo">↶</button>
+            <button class="tool-btn" id="btn-draw-clear" title="Limpiar dibujo de esta página">🗑</button>
+          </div>
         </div>
       </div>
     </header>
@@ -233,6 +273,11 @@
                 <option value="cloth">Tela clásica</option>
                 <option value="leather">Cuero antiguo</option>
                 <option value="kraft">Cuaderno Kraft</option>
+                <option value="minimal">Tapa dura minimalista</option>
+                <option value="marble">Mármol y dorado</option>
+                <option value="executive">Agenda ejecutiva</option>
+                <option value="spiral">Cuaderno espiral</option>
+                <option value="botanical">Edición botánica</option>
               </select>
             </div>
 
@@ -240,9 +285,11 @@
               <label for="input-paper-style">Tipo de hojas</label>
               <select id="input-paper-style">
                 <option value="lined">Rayadas (cuaderno)</option>
-                <option value="grid">Cuadriculadas</option>
-                <option value="dotted">Punteadas</option>
-                <option value="plain">Lisas (papel crema)</option>
+                <option value="grid">Cuadriculadas (exactas)</option>
+                <option value="dotted">Punteadas (Bullet)</option>
+                <option value="plain">Lisas (libro / novela)</option>
+                <option value="cornell">Notas Cornell (estudio)</option>
+                <option value="agenda">Agenda / Checklists</option>
               </select>
             </div>
           </div>

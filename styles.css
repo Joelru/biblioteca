@@ -1,18 +1,88 @@
 :root {
   --bg-study: #1b1410;
+  --bg-study-top: #2f2219;
   --bg-study-light: #2b1f18;
+  --header-bg: rgba(20, 14, 10, 0.78);
   --wood-top: #5a3a24;
   --wood-front: #3b2416;
+  --wood-bottom: #26160c;
   --wood-shadow: rgba(0, 0, 0, 0.55);
   --paper-bg: #fbf6eb;
-  --paper-line: rgba(130, 155, 195, 0.28);
-  --paper-margin: rgba(205, 92, 92, 0.35);
+  --paper-line: rgba(130, 155, 195, 0.34);
+  --paper-margin: rgba(205, 92, 92, 0.36);
   --accent: #d4a359;
   --accent-hover: #e5b870;
+  --accent-ink: #24170c;
   --text-light: #f4ece1;
   --text-muted: #bba996;
   --ui-surface: #261c16;
   --ui-border: rgba(255, 235, 205, 0.14);
+  --line-step: 32px;
+}
+
+body[data-theme="midnight-ink"] {
+  --bg-study: #0e1117;
+  --bg-study-top: #1a2130;
+  --header-bg: rgba(13, 17, 23, 0.85);
+  --wood-top: #2b3240;
+  --wood-front: #1b202b;
+  --wood-bottom: #11151d;
+  --accent: #7aa2f7;
+  --accent-hover: #9bbaf9;
+  --accent-ink: #0c1018;
+  --text-light: #e6edf3;
+  --text-muted: #9aa6b8;
+  --ui-surface: #161b22;
+  --ui-border: rgba(200, 220, 255, 0.14);
+}
+
+body[data-theme="ivory-marble"] {
+  --bg-study: #ebe6dc;
+  --bg-study-top: #f7f4ed;
+  --header-bg: rgba(248, 245, 239, 0.88);
+  --wood-top: #d8c7af;
+  --wood-front: #bfa88a;
+  --wood-bottom: #9d8568;
+  --wood-shadow: rgba(65, 48, 28, 0.28);
+  --accent: #8c5a2b;
+  --accent-hover: #a56c36;
+  --accent-ink: #fff8ef;
+  --text-light: #2b231d;
+  --text-muted: #6c5e52;
+  --ui-surface: #f4efe6;
+  --ui-border: rgba(60, 45, 30, 0.16);
+}
+
+body[data-theme="botanical-green"] {
+  --bg-study: #0f1d17;
+  --bg-study-top: #1a3127;
+  --header-bg: rgba(13, 27, 21, 0.82);
+  --wood-top: #4b3928;
+  --wood-front: #312419;
+  --wood-bottom: #1f160f;
+  --accent: #c8b26a;
+  --accent-hover: #dbc782;
+  --accent-ink: #172118;
+  --text-light: #ecf3ee;
+  --text-muted: #9eb7a9;
+  --ui-surface: #172a21;
+  --ui-border: rgba(200, 235, 215, 0.15);
+}
+
+body[data-theme="vintage-sepia"] {
+  --bg-study: #221912;
+  --bg-study-top: #38291d;
+  --header-bg: rgba(34, 24, 17, 0.82);
+  --wood-top: #6d4b31;
+  --wood-front: #4a311e;
+  --wood-bottom: #2f1e11;
+  --accent: #d99b52;
+  --accent-hover: #eab06a;
+  --accent-ink: #24160b;
+  --text-light: #f6ebd9;
+  --text-muted: #c6af95;
+  --ui-surface: #2d2017;
+  --ui-border: rgba(245, 215, 175, 0.16);
 }
 
 * {
@@ -23,9 +93,17 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at top, #2f2219 0%, var(--bg-study) 75%);
+  background: radial-gradient(circle at top, var(--bg-study-top) 0%, var(--bg-study) 75%);
   color: var(--text-light);
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
 }
 
 .hidden {
@@ -62,7 +140,7 @@ html, body {
 
 .btn-primary {
   background: var(--accent);
-  color: #24170c;
+  color: var(--accent-ink);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
 }
 
@@ -102,7 +180,7 @@ html, body {
   justify-content: space-between;
   gap: 16px;
   padding: 20px 32px;
-  background: rgba(20, 14, 10, 0.75);
+  background: var(--header-bg);
   border-bottom: 1px solid var(--ui-border);
   backdrop-filter: blur(8px);
 }
@@ -122,7 +200,7 @@ html, body {
   font-family: "Playfair Display", Georgia, serif;
   font-size: 1.7rem;
   letter-spacing: 0.4px;
-  color: #f7ebd9;
+  color: var(--text-light);
 }
 
 .brand-subtitle {
@@ -139,13 +217,28 @@ html, body {
 }
 
 .search-box input {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(128, 128, 128, 0.14);
   border: 1px solid var(--ui-border);
   border-radius: 8px;
   padding: 8px 12px;
   color: var(--text-light);
   font-size: 0.9rem;
   width: 210px;
+}
+
+.theme-select {
+  background: rgba(128, 128, 128, 0.14);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--text-light);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.theme-select option {
+  background: var(--ui-surface);
+  color: var(--text-light);
 }
 
 .search-box input::placeholder {
@@ -198,7 +291,7 @@ html, body {
 .shelf-plank {
   height: 22px;
   border-radius: 4px;
-  background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-front) 45%, #26160c 100%);
+  background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-front) 45%, var(--wood-bottom) 100%);
   box-shadow:
     0 12px 24px var(--wood-shadow),
     inset 0 2px 3px rgba(255, 220, 180, 0.18);
@@ -282,6 +375,78 @@ html, body {
   inset: 0;
   background-image: repeating-linear-gradient(45deg, rgba(0,0,0,0.03) 0 2px, transparent 2px 6px);
   pointer-events: none;
+}
+
+.book-card[data-style="minimal"] .book-cover-plate {
+  border: none;
+  background: transparent;
+  padding: 10px 6px;
+}
+
+.book-card[data-style="minimal"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, rgba(255,255,255,0.14) 0%, transparent 50%, rgba(0,0,0,0.18) 100%);
+  pointer-events: none;
+}
+
+.book-card[data-style="marble"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 25%, rgba(255,255,255,0.22), transparent 55%),
+    linear-gradient(125deg, transparent 28%, rgba(255, 232, 185, 0.16) 32%, transparent 36%),
+    linear-gradient(215deg, transparent 58%, rgba(255, 255, 255, 0.14) 61%, transparent 64%);
+  pointer-events: none;
+}
+
+.book-card[data-style="marble"] .book-cover-plate {
+  border: 1.5px solid rgba(255, 218, 145, 0.72);
+  background: rgba(15, 12, 10, 0.28);
+}
+
+.book-card[data-style="executive"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 16px;
+  width: 9px;
+  background: rgba(15, 12, 10, 0.55);
+  box-shadow: inset 1px 0 2px rgba(255,255,255,0.18);
+  pointer-events: none;
+}
+
+.book-card[data-style="spiral"] .book-spine-shadow {
+  width: 18px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(220, 225, 235, 0.85) 0 4px,
+      rgba(70, 75, 85, 0.9) 4px 6px,
+      transparent 6px 14px
+    ),
+    linear-gradient(90deg, rgba(0,0,0,0.35), transparent);
+  background-size: 12px 14px, 100% 100%;
+  background-position: 3px 6px, 0 0;
+  background-repeat: repeat-y, no-repeat;
+}
+
+.book-card[data-style="botanical"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(165, 215, 175, 0.26), transparent 42%),
+    radial-gradient(circle at 18% 82%, rgba(255, 238, 195, 0.2), transparent 45%);
+  pointer-events: none;
+}
+
+.book-card[data-style="botanical"] .book-cover-plate {
+  border-radius: 12px;
+  border: 1px solid rgba(245, 238, 215, 0.45);
 }
 
 .book-spine-shadow {
@@ -375,7 +540,7 @@ html, body {
 
 /* ==================== VISTA LIBRO ABIERTO ==================== */
 .reader-toolbar {
-  background: rgba(24, 17, 13, 0.94);
+  background: var(--header-bg);
   border-bottom: 1px solid var(--ui-border);
   padding: 10px 20px;
   display: flex;
@@ -385,6 +550,19 @@ html, body {
   top: 0;
   z-index: 30;
   backdrop-filter: blur(8px);
+}
+
+.draw-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tool-btn.is-active-draw {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 700;
 }
 
 .toolbar-row {
@@ -612,13 +790,37 @@ html, body {
 /* ==================== HOJA DE PAPEL ==================== */
 .paper-page {
   position: relative;
-  min-height: 620px;
+  min-height: 680px;
   background-color: var(--paper-bg);
   color: #1b3b82;
-  padding: 30px 34px 22px 46px;
+  padding: 26px 34px 20px 48px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+}
+
+/* Margen rojo vertical en hojas de cuaderno y agenda */
+.paper-page[data-paper="lined"]::before,
+.paper-page[data-paper="agenda"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 36px;
+  width: 1.5px;
+  background: var(--paper-margin);
+  pointer-events: none;
+}
+
+.paper-page[data-paper="cornell"]::before {
+  content: "";
+  position: absolute;
+  top: 78px;
+  bottom: 52px;
+  left: 164px;
+  width: 1.5px;
+  background: rgba(180, 95, 95, 0.28);
+  pointer-events: none;
 }
 
 /* Sombra central del pliegue en modo 2 páginas */
@@ -631,30 +833,6 @@ html, body {
   box-shadow: inset 18px 0 24px -14px rgba(90, 65, 35, 0.28);
 }
 
-/* Patrones de hoja */
-.paper-page[data-paper="lined"] {
-  background-image:
-    linear-gradient(90deg, transparent 36px, var(--paper-margin) 36px, var(--paper-margin) 37.5px, transparent 37.5px),
-    repeating-linear-gradient(180deg, transparent 0 31px, var(--paper-line) 31px 32px);
-  background-position: 0 18px;
-}
-
-.paper-page[data-paper="grid"] {
-  background-image:
-    linear-gradient(var(--paper-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
-  background-size: 26px 26px;
-}
-
-.paper-page[data-paper="dotted"] {
-  background-image: radial-gradient(rgba(110, 125, 150, 0.35) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
-}
-
-.paper-page[data-paper="plain"] {
-  background-image: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.45), transparent 60%);
-}
-
 /* Sección de Título de la página */
 .page-title-input {
   width: 100%;
@@ -662,8 +840,9 @@ html, body {
   border-bottom: 2px dashed rgba(60, 75, 110, 0.28);
   background: transparent;
   padding: 2px 4px 6px;
-  font-size: 1.75rem;
+  font-size: 1.68rem;
   font-weight: 700;
+  line-height: 1.2;
   outline: none;
   color: inherit;
   font-family: inherit;
@@ -673,15 +852,164 @@ html, body {
   color: rgba(80, 90, 110, 0.38);
 }
 
+/* Contenedor alineado milimétricamente a --line-step (32px) */
+.page-writing-area {
+  position: relative;
+  flex: 1;
+  min-height: 512px; /* 16 renglones exactos de 32px */
+  background-position: 0 0;
+  background-repeat: repeat;
+}
+
+.paper-page[data-paper="lined"] .page-writing-area,
+.paper-page[data-paper="cornell"] .page-writing-area {
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0 calc(var(--line-step) - 1px),
+    var(--paper-line) calc(var(--line-step) - 1px) var(--line-step)
+  );
+  background-size: 100% var(--line-step);
+}
+
+.paper-page[data-paper="agenda"] .page-writing-area {
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(var(--line-step) - 1px),
+      rgba(120, 145, 185, 0.32) calc(var(--line-step) - 1px) var(--line-step)
+    );
+  background-size: 100% var(--line-step);
+}
+
+.paper-page[data-paper="grid"] .page-writing-area {
+  background-image:
+    linear-gradient(to bottom, transparent calc(var(--line-step) - 1px), var(--paper-line) calc(var(--line-step) - 1px) var(--line-step)),
+    linear-gradient(to right, transparent calc(var(--line-step) - 1px), var(--paper-line) calc(var(--line-step) - 1px) var(--line-step));
+  background-size: var(--line-step) var(--line-step);
+}
+
+.paper-page[data-paper="dotted"] .page-writing-area {
+  background-image: radial-gradient(
+    circle at 16px calc(var(--line-step) - 1px),
+    rgba(95, 112, 140, 0.45) 1.3px,
+    transparent 1.4px
+  );
+  background-size: 32px var(--line-step);
+}
+
+.paper-page[data-paper="plain"] .page-writing-area {
+  background-image: none;
+}
+
 /* Cuerpo de escritura (Lapicero vs Lápiz) */
 .page-body-editor {
-  flex: 1;
+  position: relative;
+  z-index: 1;
   outline: none;
-  font-size: 1.28rem;
-  line-height: 32px;
-  min-height: 450px;
+  font-size: 1.24rem;
+  line-height: var(--line-step);
+  min-height: 512px;
+  padding: 0;
+  margin: 0;
   word-wrap: break-word;
   overflow-wrap: break-word;
+}
+
+/* Mantener ritmo vertical exacto de 32px para todos los bloques */
+.page-body-editor p,
+.page-body-editor div:not(.checklist-row),
+.page-body-editor ul,
+.page-body-editor ol,
+.page-body-editor li,
+.page-body-editor h2,
+.page-body-editor h3,
+.page-body-editor blockquote {
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: var(--line-step);
+}
+
+.page-body-editor ul,
+.page-body-editor ol {
+  padding-left: 24px;
+}
+
+.page-body-editor h2 {
+  font-size: 1.46rem;
+  font-weight: 700;
+}
+
+.page-body-editor h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.page-body-editor blockquote {
+  border-left: 3px solid rgba(110, 95, 70, 0.4);
+  padding-left: 12px;
+  font-style: italic;
+  opacity: 0.9;
+}
+
+.page-body-editor hr {
+  border: none;
+  height: var(--line-step);
+  margin: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 15px,
+    rgba(90, 95, 115, 0.35) 15px 17px,
+    transparent 17px
+  );
+}
+
+/* Casillas de verificación interactivas */
+.checklist-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--line-step);
+  line-height: var(--line-step);
+  margin: 0;
+}
+
+.paper-checkbox {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #2b579a;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.checklist-text {
+  flex: 1;
+  line-height: var(--line-step);
+}
+
+.checklist-row.is-checked .checklist-text {
+  text-decoration: line-through;
+  opacity: 0.56;
+}
+
+/* Lienzo de dibujo libre sobre la página */
+.page-drawing-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.paper-page.is-drawing .page-drawing-canvas {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.paper-page.is-drawing.is-erasing .page-drawing-canvas {
+  cursor: cell;
 }
 
 .page-body-editor:empty::before {
@@ -707,11 +1035,20 @@ html, body {
     -0.3px 0 0.4px rgba(255, 255, 255, 0.25);
 }
 
-/* Fuentes manuscritas */
-.font-patrick { font-family: "Patrick Hand", "Segoe Print", cursive; }
-.font-caveat { font-family: "Caveat", "Segoe Print", cursive; font-size: 1.42rem; }
-.font-kalam { font-family: "Kalam", "Segoe Print", cursive; }
-.font-architects { font-family: "Architects Daughter", "Segoe Print", cursive; font-size: 1.15rem; }
+/* Fuentes manuscritas y de libro calibradas a la línea de 32px */
+.font-patrick .page-body-editor { font-family: "Patrick Hand", "Segoe Print", cursive; font-size: 1.24rem; }
+.font-caveat .page-body-editor { font-family: "Caveat", "Segoe Print", cursive; font-size: 1.42rem; }
+.font-kalam .page-body-editor { font-family: "Kalam", "Segoe Print", cursive; font-size: 1.15rem; }
+.font-architects .page-body-editor { font-family: "Architects Daughter", "Segoe Print", cursive; font-size: 1.08rem; }
+.font-lora .page-body-editor { font-family: "Lora", Georgia, serif; font-size: 1.06rem; }
+.font-inter .page-body-editor { font-family: "Inter", "Segoe UI", sans-serif; font-size: 1.02rem; }
+
+.font-patrick .page-title-input { font-family: "Patrick Hand", "Segoe Print", cursive; }
+.font-caveat .page-title-input { font-family: "Caveat", "Segoe Print", cursive; }
+.font-kalam .page-title-input { font-family: "Kalam", "Segoe Print", cursive; }
+.font-architects .page-title-input { font-family: "Architects Daughter", "Segoe Print", cursive; }
+.font-lora .page-title-input { font-family: "Lora", Georgia, serif; }
+.font-inter .page-title-input { font-family: "Inter", "Segoe UI", sans-serif; }
 
 .page-footer {
   display: flex;
