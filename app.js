@@ -271,6 +271,13 @@
           } catch {
             // Ignorar si localStorage está lleno
           }
+          if (state.serverMode) {
+            fetch("/api/data", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ books: state.books }),
+            }).catch(() => {});
+          }
           return;
         }
       } catch (err) {

@@ -15,6 +15,9 @@ create table if not exists public.books (
 
 alter table public.books enable row level security;
 
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.books to anon, authenticated;
+
 drop policy if exists "Acceso publico a biblioteca" on public.books;
 create policy "Acceso publico a biblioteca"
   on public.books
