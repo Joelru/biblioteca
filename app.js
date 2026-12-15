@@ -12,6 +12,8 @@
   const state = {
     books: [],
     serverMode: false,
+    cloudMode: false,
+    cloudBookIds: new Set(),
     activeBookId: null,
     currentPageIndex: 0,
     focusedPageId: null,
@@ -93,69 +95,212 @@
     saveStatusEl.style.color = isSaving ? "#f2cf8d" : "#9ce6b8";
   }
 
+  // ==================== SUPABASE (NUBE) ====================
+  function getSupabaseConfig() {
+    const cfg = window.SUPABASE_CONFIG;
+    if (!cfg || !cfg.url || !cfg.anonKey) return null;
+    return {
+      url: cfg.url.replace(/\/+$/, ""),
+      anonKey: cfg.anonKey,
+    };
+  }
+
+  function supabaseHeaders(extra = {}) {
+    const cfg = getSupabaseConfig();
+    return {
+      apikey: cfg.anonKey,
+      Authorization: `Bearer ${cfg.anonKey}`,
+      "Content-Type": "application/json",
+      ...extra,
+    };
+  }
+
+  function rowToBook(row) {
+    return {
+      id: row.id,
+      title: row.title || "Sin título",
+      subtitle: row.subtitle || "",
+      coverColor: row.cover_color || "#1e3a5f",
+      coverStyle: row.cover_style || "cloth",
+      paperStyle: row.paper_style || "lined",
+      pages: Array.isArray(row.pages) ? row.pages : [],
+      createdAt: row.created_at || new Date().toISOString(),
+      updatedAt: row.updated_at || new Date().toISOString(),
+    };
+  }
+
+  function bookToRow(book) {
+    return {
+      id: book.id,
+      title: book.title || "Sin título",
+      subtitle: book.subtitle || "",
+      cover_color: book.coverColor || "#1e3a5f",
+      cover_style: book.coverStyle || "cloth",
+      paper_style: book.paperStyle || "lined",
+      pages: Array.isArray(book.pages) ? book.pages : [],
+      created_at: book.createdAt || new Date().toISOString(),
+      updated_at: book.updatedAt || new Date().toISOString(),
+    };
+  }
+
+  async function fetchCloudBooks() {
+    const cfg = getSupabaseConfig();
+    if (!cfg) return null;
+    const res = await fetch(`${cfg.url}/rest/v1/books?select=*&order=created_at.desc`, {
+      method: "GET",
+      headers: supabaseHeaders(),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      throw new Error(`Supabase GET ${res.status}`);
+    }
+    const rows = await res.json();
+    return Array.isArray(rows) ? rows.map(rowToBook) : [];
+  }
+
+  async function syncCloudBooks(books) {
+    const cfg = getSupabaseConfig();
+    if (!cfg) return false;
+
+    const currentIds = new Set(books.map((b) => b.id));
+    const deletedIds = [...state.cloudBookIds].filter((id) => !currentIds.has(id));
+
+    if (books.length > 0) {
+      const res = await fetch(`${cfg.url}/rest/v1/books`, {
+        method: "POST",
+        headers: supabaseHeaders({ Prefer: "resolution=merge-duplicates" }),
+        body: JSON.stringify(books.map(bookToRow)),
+      });
+      if (!res.ok) {
+        throw new Error(`Supabase UPSERT ${res.status}`);
+      }
+    }
+
+    if (deletedIds.length > 0) {
+      const encodedIds = deletedIds.map((id) => `"${String(id).replace(/"/g, '\\"')}"`).join(",");
+      const delRes = await fetch(`${cfg.url}/rest/v1/books?id=in.(${encodeURIComponent(encodedIds)})`, {
+        method: "DELETE",
+        headers: supabaseHeaders(),
+      });
+      if (!delRes.ok) {
+        throw new Error(`Supabase DELETE ${delRes.status}`);
+      }
+    }
+
+    state.cloudBookIds = currentIds;
+    return true;
+  }
+
   // ==================== PERSISTENCIA ====================
-  async function initStorage() {
+  async function loadLocalFallback() {
     try {
       const health = await fetch("/api/health", { cache: "no-store" });
       if (health.ok) {
         state.serverMode = true;
-        storageBadge.textContent = "Guardado en carpeta ✓";
-        storageBadge.classList.remove("local-only");
-
         const res = await fetch("/api/data", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data.books)) {
-            state.books = data.books;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ books: state.books }));
-            return;
+            return data.books;
           }
         }
       }
     } catch {
-      // Sin servidor local, usar localStorage
+      // Sin servidor local
     }
-
-    state.serverMode = false;
-    storageBadge.textContent = "Modo navegador (usa Exportar)";
-    storageBadge.classList.add("local-only");
 
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.books)) {
-          state.books = parsed.books;
-          return;
+          return parsed.books;
         }
       }
     } catch {
       // Ignorar datos corruptos
     }
 
-    state.books = [
-      {
-        id: uid("libro"),
-        title: "Cuaderno de Estudio",
-        subtitle: "Primeros apuntes",
-        coverColor: "#1e3a5f",
-        coverStyle: "cloth",
-        paperStyle: "lined",
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        pages: [
-          {
-            id: uid("pag"),
-            title: "Bienvenido a tu Biblioteca",
-            content:
-              "<p>Escribe tus apuntes con apariencia de lapicero o lápiz sobre papel. Puedes cambiar el color de la tinta, resaltar ideas clave y crear tantos libros como necesites.</p>",
-            font: "Patrick Hand",
-            tool: "pen",
-            inkColor: "#1b3b82",
-          },
-        ],
-      },
-    ];
+    return null;
+  }
+
+  function createWelcomeBook() {
+    return {
+      id: uid("libro"),
+      title: "Cuaderno de Estudio",
+      subtitle: "Primeros apuntes",
+      coverColor: "#1e3a5f",
+      coverStyle: "cloth",
+      paperStyle: "lined",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      pages: [
+        {
+          id: uid("pag"),
+          title: "Bienvenido a tu Biblioteca",
+          content:
+            "<p>Escribe tus apuntes con apariencia de lapicero o lápiz sobre papel. Puedes cambiar el color de la tinta, resaltar ideas clave y crear tantos libros como necesites.</p>",
+          font: "Patrick Hand",
+          tool: "pen",
+          inkColor: "#1b3b82",
+        },
+      ],
+    };
+  }
+
+  async function initStorage() {
+    const localBooks = await loadLocalFallback();
+
+    if (getSupabaseConfig()) {
+      try {
+        const cloudBooks = await fetchCloudBooks();
+        if (Array.isArray(cloudBooks)) {
+          state.cloudMode = true;
+          if (cloudBooks.length > 0) {
+            state.books = cloudBooks;
+            state.cloudBookIds = new Set(cloudBooks.map((b) => b.id));
+          } else {
+            state.books = localBooks && localBooks.length > 0 ? localBooks : [createWelcomeBook()];
+            await syncCloudBooks(state.books);
+          }
+
+          storageBadge.textContent = "Nube (Supabase) ✓";
+          storageBadge.classList.remove("local-only");
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ books: state.books }));
+          } catch {
+            // Ignorar si localStorage está lleno
+          }
+          return;
+        }
+      } catch (err) {
+        console.warn("No se pudo conectar a Supabase, usando respaldo local:", err);
+      }
+    }
+
+    state.cloudMode = false;
+    if (localBooks) {
+      state.books = localBooks;
+      if (state.serverMode) {
+        storageBadge.textContent = "Guardado en carpeta ✓";
+        storageBadge.classList.remove("local-only");
+      } else {
+        storageBadge.textContent = "Modo navegador (usa Exportar)";
+        storageBadge.classList.add("local-only");
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ books: state.books }));
+      } catch {
+        // Ignorar
+      }
+      return;
+    }
+
+    storageBadge.textContent = state.serverMode
+      ? "Guardado en carpeta ✓"
+      : "Modo navegador (usa Exportar)";
+    storageBadge.classList.toggle("local-only", !state.serverMode);
+    state.books = [createWelcomeBook()];
     persistNow();
   }
 
@@ -175,6 +320,7 @@
       // Ignorar si localStorage está lleno
     }
 
+    let localOk = true;
     if (state.serverMode) {
       try {
         const res = await fetch("/api/data", {
@@ -184,9 +330,28 @@
         });
         if (!res.ok) throw new Error("Error al guardar");
       } catch {
-        setSaveStatus("Error al guardar en carpeta", true);
+        localOk = false;
+      }
+    }
+
+    if (getSupabaseConfig()) {
+      try {
+        await syncCloudBooks(state.books);
+        state.cloudMode = true;
+        storageBadge.textContent = "Nube (Supabase) ✓";
+        storageBadge.classList.remove("local-only");
+        setSaveStatus("Guardado en la nube ✓", false);
+        return;
+      } catch (err) {
+        console.warn("Error al sincronizar con Supabase:", err);
+        setSaveStatus(localOk ? "Guardado local (sin nube)" : "Error al guardar", true);
         return;
       }
+    }
+
+    if (!localOk) {
+      setSaveStatus("Error al guardar en carpeta", true);
+      return;
     }
     setSaveStatus("Guardado ✓", false);
   }
