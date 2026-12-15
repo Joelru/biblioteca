@@ -1,0 +1,16 @@
+MI BIBLIOTECA PERSONAL
+======================
+
+COMO ABRIRLO:
+1. Haz doble clic en "abrir_biblioteca.bat".
+2. Se abrira automaticamente en tu navegador y guardara todos tus cambios
+   directamente dentro de la carpeta "data/biblioteca.json".
+3. Cuando termines de estudiar, simplemente cierra la ventana negra del servidor.
+
+COMO MOVERLO A OTRO PC:
+- Copia la carpeta completa "BibliotecaPersonal" a una USB, disco externo o nube.
+- En el otro PC, abre "abrir_biblioteca.bat" y tendras exactamente los mismos
+  libros, portadas, colores, paginas y apuntes.
+- Si en el otro PC no hubiera Python ni Node.js, igual puedes abrir "index.html"
+  y usar el boton "Importar / Exportar" en la parte superior para cargar tu
+  archivo "data/biblioteca.json".

@@ -1,0 +1,24 @@
+{
+  "books": [
+    {
+      "id": "libro-bienvenida",
+      "title": "Cuaderno de Estudio",
+      "subtitle": "Guía rápida de uso",
+      "coverColor": "#1e3a5f",
+      "coverStyle": "cloth",
+      "paperStyle": "lined",
+      "createdAt": "2026-11-23T08:40:00.000Z",
+      "updatedAt": "2026-11-23T08:40:00.000Z",
+      "pages": [
+        {
+          "id": "pag-1",
+          "title": "Bienvenido a tu Biblioteca Personal",
+          "content": "<p>Este es tu primer libro de ejemplo. Aquí puedes documentar todo lo que estudias con una apariencia cálida de papel y escritura a mano.</p><ul><li><b>Cambia el color de tinta</b> arriba en el estuche (azul lapicero, negro, rojo, verde, grafito o cualquier color).</li><li><b>Alterna entre Lapicero y Lápiz</b> para cambiar el trazo y la textura sobre el papel.</li><li><b>Usa el resaltador</b> para marcar ideas clave en amarillo, menta, rosa o azul.</li><li><b>Edita tu texto</b> con negrita, cursiva, subrayado, subtítulos y listas.</li></ul><p>Todo se guarda automáticamente en la carpeta <b>data/biblioteca.json</b>. Si copias esta carpeta completa a otro PC o USB, ¡te llevas todos tus libros intactos!</p>",
+          "font": "Patrick Hand",
+          "tool": "pen",
+          "inkColor": "#1b3b82"
+        }
+      ]
+    }
+  ]
+}

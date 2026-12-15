@@ -1,0 +1,896 @@
+:root {
+  --bg-study: #1b1410;
+  --bg-study-light: #2b1f18;
+  --wood-top: #5a3a24;
+  --wood-front: #3b2416;
+  --wood-shadow: rgba(0, 0, 0, 0.55);
+  --paper-bg: #fbf6eb;
+  --paper-line: rgba(130, 155, 195, 0.28);
+  --paper-margin: rgba(205, 92, 92, 0.35);
+  --accent: #d4a359;
+  --accent-hover: #e5b870;
+  --text-light: #f4ece1;
+  --text-muted: #bba996;
+  --ui-surface: #261c16;
+  --ui-border: rgba(255, 235, 205, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #2f2219 0%, var(--bg-study) 75%);
+  color: var(--text-light);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.view {
+  display: none;
+  min-height: 100vh;
+}
+
+.view.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==================== BOTONES Y CONTROLES ==================== */
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 9px 15px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #24170c;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: rgba(255, 245, 230, 0.1);
+  color: var(--text-light);
+  border: 1px solid var(--ui-border);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 245, 230, 0.18);
+}
+
+.btn-sm {
+  padding: 6px 11px;
+  font-size: 0.85rem;
+}
+
+.btn-xs {
+  padding: 4px 8px;
+  font-size: 0.78rem;
+}
+
+.btn-file {
+  cursor: pointer;
+}
+
+/* ==================== HEADER BIBLIOTECA ==================== */
+.library-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 32px;
+  background: rgba(20, 14, 10, 0.75);
+  border-bottom: 1px solid var(--ui-border);
+  backdrop-filter: blur(8px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-icon {
+  font-size: 2rem;
+}
+
+.brand h1 {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.7rem;
+  letter-spacing: 0.4px;
+  color: #f7ebd9;
+}
+
+.brand-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.library-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-box input {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--text-light);
+  font-size: 0.9rem;
+  width: 210px;
+}
+
+.search-box input::placeholder {
+  color: var(--text-muted);
+}
+
+.storage-badge {
+  font-size: 0.78rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(74, 163, 108, 0.16);
+  color: #9ce6b8;
+  border: 1px solid rgba(74, 163, 108, 0.35);
+}
+
+.storage-badge.local-only {
+  background: rgba(212, 163, 89, 0.16);
+  color: #f2cf8d;
+  border-color: rgba(212, 163, 89, 0.35);
+}
+
+/* ==================== ESTANTERÍA ==================== */
+.library-main {
+  flex: 1;
+  padding: 36px 32px 60px;
+  max-width: 1300px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.bookshelf-container {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+
+.shelf-row {
+  position: relative;
+  padding-bottom: 20px;
+}
+
+.shelf-books {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  padding: 0 24px 6px;
+  align-items: flex-end;
+}
+
+.shelf-plank {
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-front) 45%, #26160c 100%);
+  box-shadow:
+    0 12px 24px var(--wood-shadow),
+    inset 0 2px 3px rgba(255, 220, 180, 0.18);
+  border-top: 1px solid rgba(255, 225, 190, 0.15);
+}
+
+.empty-library {
+  text-align: center;
+  padding: 60px 20px;
+  background: rgba(255, 245, 230, 0.04);
+  border: 1px dashed var(--ui-border);
+  border-radius: 16px;
+}
+
+.empty-library h2 {
+  font-family: "Playfair Display", serif;
+  margin-top: 0;
+}
+
+/* ==================== LIBRO EN ESTANTE ==================== */
+.book-card {
+  position: relative;
+  width: 164px;
+  height: 228px;
+  border-radius: 5px 11px 11px 5px;
+  cursor: pointer;
+  padding: 18px 14px 16px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #f8f1e4;
+  box-shadow:
+    -4px 6px 14px rgba(0, 0, 0, 0.55),
+    inset -3px 0 8px rgba(0, 0, 0, 0.25),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.15);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  overflow: hidden;
+  user-select: none;
+}
+
+.book-card:hover {
+  transform: translateY(-10px) rotate(-1deg);
+  box-shadow:
+    -8px 18px 26px rgba(0, 0, 0, 0.65),
+    inset -3px 0 8px rgba(0, 0, 0, 0.25);
+}
+
+.book-card.preview-mode {
+  cursor: default;
+  width: 190px;
+  height: 260px;
+}
+
+.book-card.preview-mode:hover {
+  transform: none;
+}
+
+/* Texturas de pasta */
+.book-card[data-style="cloth"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+.book-card[data-style="leather"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.12), transparent 60%),
+              radial-gradient(circle at 80% 80%, rgba(0,0,0,0.28), transparent 55%);
+  pointer-events: none;
+}
+
+.book-card[data-style="kraft"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(45deg, rgba(0,0,0,0.03) 0 2px, transparent 2px 6px);
+  pointer-events: none;
+}
+
+.book-spine-shadow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 16px;
+  background: linear-gradient(90deg, rgba(0,0,0,0.42) 0%, rgba(255,255,255,0.12) 45%, rgba(0,0,0,0.18) 85%, transparent 100%);
+  pointer-events: none;
+}
+
+.book-pages-edge {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  right: 0;
+  width: 5px;
+  background: repeating-linear-gradient(180deg, #efe7d6 0 2px, #d8ccb8 2px 3px);
+  border-radius: 0 4px 4px 0;
+  opacity: 0.9;
+}
+
+.book-cover-plate {
+  position: relative;
+  z-index: 1;
+  border: 1px solid rgba(255, 232, 185, 0.42);
+  border-radius: 4px;
+  padding: 12px 10px;
+  background: rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+
+.book-cover-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.22;
+  color: #fff5e1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  word-break: break-word;
+}
+
+.book-cover-subtitle {
+  font-family: "Patrick Hand", cursive;
+  font-size: 0.85rem;
+  color: rgba(255, 245, 225, 0.82);
+  line-height: 1.2;
+}
+
+.book-card-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: rgba(255, 245, 225, 0.85);
+}
+
+.book-card-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.book-card:hover .book-card-actions {
+  opacity: 1;
+}
+
+.icon-mini-btn {
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 5px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+}
+
+.icon-mini-btn:hover {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+/* ==================== VISTA LIBRO ABIERTO ==================== */
+.reader-toolbar {
+  background: rgba(24, 17, 13, 0.94);
+  border-bottom: 1px solid var(--ui-border);
+  padding: 10px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(8px);
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.toolbar-left, .toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.active-book-title {
+  font-family: "Playfair Display", serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f6e7d0;
+}
+
+.save-status {
+  font-size: 0.82rem;
+  color: #9ce6b8;
+}
+
+.toolbar-tools {
+  justify-content: flex-start;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 235, 205, 0.08);
+  gap: 14px;
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-right: 12px;
+  border-right: 1px solid rgba(255, 235, 205, 0.12);
+}
+
+.tool-group:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.tool-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+.tool-btn {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-light);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.tool-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.tool-btn.active {
+  background: var(--accent);
+  color: #24170c;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.tool-select {
+  background: #2f231b;
+  color: var(--text-light);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.tool-select-sm {
+  max-width: 96px;
+}
+
+.swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ink-swatch, .hl-swatch, .cover-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.ink-swatch:hover, .hl-swatch:hover, .cover-swatch:hover {
+  transform: scale(1.12);
+}
+
+.ink-swatch.active, .cover-swatch.active {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.color-picker-mini {
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* ==================== ESPACIO DE TRABAJO DEL LIBRO ==================== */
+.reader-workspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.page-index-sidebar {
+  width: 240px;
+  background: #201712;
+  border-right: 1px solid var(--ui-border);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #f3e4cd;
+}
+
+.page-index-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.page-index-item {
+  padding: 8px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-index-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-light);
+}
+
+.page-index-item.active {
+  background: rgba(212, 163, 89, 0.16);
+  border-color: rgba(212, 163, 89, 0.45);
+  color: #f8e9d2;
+  font-weight: 600;
+}
+
+.desk-surface {
+  flex: 1;
+  padding: 24px 20px 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  overflow-y: auto;
+}
+
+.book-cover-frame {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #1e3a5f;
+  box-shadow:
+    0 22px 45px rgba(0, 0, 0, 0.65),
+    inset 0 2px 4px rgba(255, 255, 255, 0.18);
+  max-width: 1120px;
+  width: 100%;
+  transition: background-color 0.25s ease;
+}
+
+.book-spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.book-spread.single-page {
+  grid-template-columns: 1fr;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* ==================== HOJA DE PAPEL ==================== */
+.paper-page {
+  position: relative;
+  min-height: 620px;
+  background-color: var(--paper-bg);
+  color: #1b3b82;
+  padding: 30px 34px 22px 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Sombra central del pliegue en modo 2 páginas */
+.book-spread:not(.single-page) .paper-page:first-child {
+  box-shadow: inset -18px 0 24px -14px rgba(90, 65, 35, 0.28);
+  border-right: 1px solid rgba(120, 95, 60, 0.22);
+}
+
+.book-spread:not(.single-page) .paper-page:last-child {
+  box-shadow: inset 18px 0 24px -14px rgba(90, 65, 35, 0.28);
+}
+
+/* Patrones de hoja */
+.paper-page[data-paper="lined"] {
+  background-image:
+    linear-gradient(90deg, transparent 36px, var(--paper-margin) 36px, var(--paper-margin) 37.5px, transparent 37.5px),
+    repeating-linear-gradient(180deg, transparent 0 31px, var(--paper-line) 31px 32px);
+  background-position: 0 18px;
+}
+
+.paper-page[data-paper="grid"] {
+  background-image:
+    linear-gradient(var(--paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.paper-page[data-paper="dotted"] {
+  background-image: radial-gradient(rgba(110, 125, 150, 0.35) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+.paper-page[data-paper="plain"] {
+  background-image: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.45), transparent 60%);
+}
+
+/* Sección de Título de la página */
+.page-title-input {
+  width: 100%;
+  border: none;
+  border-bottom: 2px dashed rgba(60, 75, 110, 0.28);
+  background: transparent;
+  padding: 2px 4px 6px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  outline: none;
+  color: inherit;
+  font-family: inherit;
+}
+
+.page-title-input::placeholder {
+  color: rgba(80, 90, 110, 0.38);
+}
+
+/* Cuerpo de escritura (Lapicero vs Lápiz) */
+.page-body-editor {
+  flex: 1;
+  outline: none;
+  font-size: 1.28rem;
+  line-height: 32px;
+  min-height: 450px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.page-body-editor:empty::before {
+  content: "Empieza a escribir tus apuntes aquí...";
+  color: rgba(90, 95, 110, 0.38);
+  pointer-events: none;
+}
+
+/* Efecto Lapicero */
+.paper-page[data-tool="pen"] .page-title-input,
+.paper-page[data-tool="pen"] .page-body-editor {
+  opacity: 0.94;
+  text-shadow: 0 0 0.4px currentColor;
+}
+
+/* Efecto Lápiz (grafito ligeramente mate y suave) */
+.paper-page[data-tool="pencil"] .page-title-input,
+.paper-page[data-tool="pencil"] .page-body-editor {
+  opacity: 0.8;
+  filter: contrast(0.92);
+  text-shadow:
+    0.4px 0.4px 0.6px rgba(60, 60, 65, 0.28),
+    -0.3px 0 0.4px rgba(255, 255, 255, 0.25);
+}
+
+/* Fuentes manuscritas */
+.font-patrick { font-family: "Patrick Hand", "Segoe Print", cursive; }
+.font-caveat { font-family: "Caveat", "Segoe Print", cursive; font-size: 1.42rem; }
+.font-kalam { font-family: "Kalam", "Segoe Print", cursive; }
+.font-architects { font-family: "Architects Daughter", "Segoe Print", cursive; font-size: 1.15rem; }
+
+.page-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid rgba(120, 100, 75, 0.14);
+  font-size: 0.82rem;
+  color: rgba(85, 72, 55, 0.72);
+  font-family: "Segoe UI", sans-serif;
+}
+
+.btn-delete-page {
+  background: transparent;
+  border: 1px solid rgba(160, 50, 50, 0.28);
+  color: #9e2a2b;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.btn-delete-page:hover {
+  background: rgba(158, 42, 43, 0.1);
+}
+
+.page-nav-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.page-counter {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  min-width: 120px;
+  text-align: center;
+}
+
+/* ==================== MODAL ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 7, 5, 0.72);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.modal-card {
+  background: #271d17;
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  max-width: 760px;
+  width: 100%;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-family: "Playfair Display", serif;
+  font-size: 1.3rem;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.modal-body {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 24px;
+  padding: 22px;
+}
+
+.modal-preview-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.preview-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.modal-form-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.form-field input[type="text"],
+.form-field select {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  padding: 9px 11px;
+  color: var(--text-light);
+  font-size: 0.92rem;
+}
+
+.form-field select option {
+  background: #271d17;
+  color: var(--text-light);
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.cover-palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 900px) {
+  .book-spread {
+    grid-template-columns: 1fr;
+  }
+  .modal-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .library-header {
+    padding: 16px;
+  }
+  .library-main {
+    padding: 20px 14px;
+  }
+  .paper-page {
+    padding: 22px 18px 18px 28px;
+  }
+}

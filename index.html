@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Biblioteca Personal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== VISTA BIBLIOTECA ==================== -->
+  <div id="library-view" class="view active">
+    <header class="library-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">📚</span>
+        <div>
+          <h1>Mi Biblioteca</h1>
+          <p class="brand-subtitle">Tus cuadernos y libros de estudio en un solo lugar</p>
+        </div>
+      </div>
+
+      <div class="library-actions">
+        <div class="search-box">
+          <input
+            type="search"
+            id="search-books"
+            placeholder="Buscar libro o tema..."
+            autocomplete="off"
+          />
+        </div>
+
+        <span id="storage-badge" class="storage-badge" title="Estado de guardado">
+          Comprobando...
+        </span>
+
+        <button id="btn-export" class="btn btn-secondary" title="Descargar copia de seguridad (.json)">
+          Exportar
+        </button>
+        <label class="btn btn-secondary btn-file" title="Cargar archivo .json">
+          Importar
+          <input type="file" id="input-import" accept=".json,application/json" hidden />
+        </label>
+
+        <button id="btn-new-book" class="btn btn-primary">
+          + Nuevo Libro
+        </button>
+      </div>
+    </header>
+
+    <main class="library-main">
+      <div id="bookshelf-container" class="bookshelf-container">
+        <!-- Los estantes y libros se generan dinámicamente -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== VISTA LIBRO ABIERTO ==================== -->
+  <div id="reader-view" class="view">
+    <header class="reader-toolbar">
+      <div class="toolbar-row toolbar-top">
+        <div class="toolbar-left">
+          <button id="btn-back-library" class="btn btn-secondary btn-sm">
+            ← Biblioteca
+          </button>
+          <button id="btn-toggle-index" class="btn btn-secondary btn-sm" title="Ver índice de páginas">
+            ☰ Índice
+          </button>
+          <span id="active-book-title" class="active-book-title">Título del libro</span>
+        </div>
+
+        <div class="toolbar-right">
+          <button id="btn-toggle-spread" class="btn btn-secondary btn-sm" title="Cambiar entre 1 o 2 páginas">
+            2 Páginas
+          </button>
+          <span id="save-status" class="save-status">Guardado ✓</span>
+        </div>
+      </div>
+
+      <div class="toolbar-row toolbar-tools" role="toolbar" aria-label="Herramientas de escritura">
+        <!-- Instrumento: Lapicero / Lápiz -->
+        <div class="tool-group">
+          <span class="tool-label">Trazo:</span>
+          <button class="tool-btn active" data-tool="pen" id="tool-pen" title="Estilo Lapicero (tinta nítida)">
+            ✒️ Lapicero
+          </button>
+          <button class="tool-btn" data-tool="pencil" id="tool-pencil" title="Estilo Lápiz (grafito suave)">
+            ✏️ Lápiz
+          </button>
+        </div>
+
+        <!-- Tipografía manuscrita -->
+        <div class="tool-group">
+          <label class="tool-label" for="font-select">Letra:</label>
+          <select id="font-select" class="tool-select" title="Tipo de letra manuscrita">
+            <option value="Patrick Hand">Patrick Hand (Imprenta)</option>
+            <option value="Caveat">Caveat (Cursiva fluida)</option>
+            <option value="Kalam">Kalam (Tinta firme)</option>
+            <option value="Architects Daughter">Architects (Apuntes)</option>
+          </select>
+        </div>
+
+        <!-- Color de tinta -->
+        <div class="tool-group">
+          <span class="tool-label">Tinta:</span>
+          <div class="swatch-row" id="ink-swatches">
+            <button class="ink-swatch active" data-color="#1b3b82" style="background:#1b3b82" title="Azul lapicero"></button>
+            <button class="ink-swatch" data-color="#1e1e24" style="background:#1e1e24" title="Negro tinta"></button>
+            <button class="ink-swatch" data-color="#9e2a2b" style="background:#9e2a2b" title="Rojo"></button>
+            <button class="ink-swatch" data-color="#1b5e3a" style="background:#1b5e3a" title="Verde"></button>
+            <button class="ink-swatch" data-color="#5b2c6f" style="background:#5b2c6f" title="Morado"></button>
+            <button class="ink-swatch" data-color="#4a4a4f" style="background:#4a4a4f" title="Grafito"></button>
+            <input type="color" id="ink-custom-color" value="#1b3b82" title="Elegir otro color de tinta" class="color-picker-mini" />
+          </div>
+        </div>
+
+        <!-- Resaltador -->
+        <div class="tool-group">
+          <span class="tool-label">Resaltar:</span>
+          <div class="swatch-row" id="highlight-swatches">
+            <button class="hl-swatch" data-hl="rgba(255, 241, 118, 0.72)" style="background:#fff176" title="Resaltar amarillo"></button>
+            <button class="hl-swatch" data-hl="rgba(165, 243, 188, 0.68)" style="background:#a5f3bc" title="Resaltar verde menta"></button>
+            <button class="hl-swatch" data-hl="rgba(255, 193, 214, 0.72)" style="background:#ffc1d6" title="Resaltar rosa"></button>
+            <button class="hl-swatch" data-hl="rgba(166, 227, 255, 0.7)" style="background:#a6e3ff" title="Resaltar azul"></button>
+            <button class="tool-btn btn-xs" id="btn-clear-hl" title="Quitar resaltado de la selección">✕</button>
+          </div>
+        </div>
+
+        <!-- Formato de texto normal -->
+        <div class="tool-group">
+          <button class="tool-btn fmt-btn" data-cmd="bold" title="Negrita (Ctrl+B)"><b>N</b></button>
+          <button class="tool-btn fmt-btn" data-cmd="italic" title="Cursiva (Ctrl+I)"><i>C</i></button>
+          <button class="tool-btn fmt-btn" data-cmd="underline" title="Subrayado (Ctrl+U)"><u>S</u></button>
+          <button class="tool-btn fmt-btn" data-cmd="insertUnorderedList" title="Lista con viñetas">• Lista</button>
+          <button class="tool-btn fmt-btn" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button>
+          <select id="size-select" class="tool-select tool-select-sm" title="Tamaño del texto seleccionado">
+            <option value="">Tamaño</option>
+            <option value="3">Normal</option>
+            <option value="4">Mediano</option>
+            <option value="5">Subtítulo</option>
+            <option value="2">Pequeño</option>
+          </select>
+          <button class="tool-btn fmt-btn" data-cmd="undo" title="Deshacer">↶</button>
+          <button class="tool-btn fmt-btn" data-cmd="redo" title="Rehacer">↷</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="reader-workspace">
+      <!-- Índice lateral -->
+      <aside id="page-index-sidebar" class="page-index-sidebar hidden">
+        <div class="sidebar-header">
+          <h3>Índice de páginas</h3>
+          <button id="btn-add-page-side" class="btn btn-primary btn-xs">+ Página</button>
+        </div>
+        <ul id="page-index-list" class="page-index-list"></ul>
+      </aside>
+
+      <!-- Mesa y libro abierto -->
+      <main class="desk-surface">
+        <div id="book-cover-frame" class="book-cover-frame">
+          <div id="book-spread" class="book-spread">
+            <!-- Las páginas (1 o 2) se renderizan aquí -->
+          </div>
+        </div>
+
+        <div class="page-nav-bar">
+          <button id="btn-prev-page" class="btn btn-secondary">← Página anterior</button>
+          <span id="page-counter" class="page-counter">Página 1 de 1</span>
+          <button id="btn-next-page" class="btn btn-secondary">Siguiente página →</button>
+          <button id="btn-new-page" class="btn btn-primary">+ Nueva página</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CREAR / EDITAR LIBRO ==================== -->
+  <div id="book-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Crear nuevo libro</h2>
+        <button id="btn-close-modal" class="modal-close" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-preview-col">
+          <div id="book-preview" class="book-card preview-mode">
+            <div class="book-spine-shadow"></div>
+            <div class="book-cover-plate">
+              <span id="preview-title" class="book-cover-title">Nuevo Libro</span>
+              <span id="preview-subtitle" class="book-cover-subtitle">Apuntes de estudio</span>
+            </div>
+            <div class="book-pages-edge"></div>
+          </div>
+          <p class="preview-hint">Vista previa de la portada</p>
+        </div>
+
+        <form id="book-form" class="modal-form-col">
+          <div class="form-field">
+            <label for="input-book-title">Título en la portada *</label>
+            <input type="text" id="input-book-title" maxlength="60" placeholder="Ej. Anatomía, JavaScript, Historia..." required />
+          </div>
+
+          <div class="form-field">
+            <label for="input-book-subtitle">Subtítulo o materia (opcional)</label>
+            <input type="text" id="input-book-subtitle" maxlength="60" placeholder="Ej. Semestre 1, Resumen general..." />
+          </div>
+
+          <div class="form-field">
+            <label>Color de la pasta</label>
+            <div class="cover-palette" id="cover-palette">
+              <button type="button" class="cover-swatch active" data-color="#1e3a5f" style="background:#1e3a5f" title="Azul marino"></button>
+              <button type="button" class="cover-swatch" data-color="#6b2229" style="background:#6b2229" title="Rojo vino"></button>
+              <button type="button" class="cover-swatch" data-color="#224a38" style="background:#224a38" title="Verde bosque"></button>
+              <button type="button" class="cover-swatch" data-color="#8c4a27" style="background:#8c4a27" title="Terracota"></button>
+              <button type="button" class="cover-swatch" data-color="#9c7524" style="background:#9c7524" title="Mostaza antiguo"></button>
+              <button type="button" class="cover-swatch" data-color="#26282e" style="background:#26282e" title="Negro carbón"></button>
+              <button type="button" class="cover-swatch" data-color="#4e355e" style="background:#4e355e" title="Ciruela"></button>
+              <button type="button" class="cover-swatch" data-color="#1b5963" style="background:#1b5963" title="Petróleo"></button>
+              <button type="button" class="cover-swatch" data-color="#b8a892" style="background:#b8a892" title="Lino crema"></button>
+              <input type="color" id="input-book-color" value="#1e3a5f" class="color-picker-mini" title="Color personalizado" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="input-cover-style">Textura de pasta</label>
+              <select id="input-cover-style">
+                <option value="cloth">Tela clásica</option>
+                <option value="leather">Cuero antiguo</option>
+                <option value="kraft">Cuaderno Kraft</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="input-paper-style">Tipo de hojas</label>
+              <select id="input-paper-style">
+                <option value="lined">Rayadas (cuaderno)</option>
+                <option value="grid">Cuadriculadas</option>
+                <option value="dotted">Punteadas</option>
+                <option value="plain">Lisas (papel crema)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="btn-cancel-modal" class="btn btn-secondary">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar Libro</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

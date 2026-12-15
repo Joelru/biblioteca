@@ -1,0 +1,784 @@
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "mi_biblioteca_personal_v1";
+  const FONT_CLASS_MAP = {
+    "Patrick Hand": "font-patrick",
+    "Caveat": "font-caveat",
+    "Kalam": "font-kalam",
+    "Architects Daughter": "font-architects",
+  };
+
+  const state = {
+    books: [],
+    serverMode: false,
+    activeBookId: null,
+    currentPageIndex: 0,
+    focusedPageId: null,
+    spreadMode: window.innerWidth >= 960 ? 2 : 1,
+    editingBookId: null,
+    saveTimer: null,
+    searchQuery: "",
+  };
+
+  // ==================== DOM ELEMENTS ====================
+  const libraryView = document.getElementById("library-view");
+  const readerView = document.getElementById("reader-view");
+  const bookshelfContainer = document.getElementById("bookshelf-container");
+  const searchInput = document.getElementById("search-books");
+  const storageBadge = document.getElementById("storage-badge");
+
+  // Modal
+  const bookModal = document.getElementById("book-modal");
+  const modalTitle = document.getElementById("modal-title");
+  const bookForm = document.getElementById("book-form");
+  const inputBookTitle = document.getElementById("input-book-title");
+  const inputBookSubtitle = document.getElementById("input-book-subtitle");
+  const inputBookColor = document.getElementById("input-book-color");
+  const inputCoverStyle = document.getElementById("input-cover-style");
+  const inputPaperStyle = document.getElementById("input-paper-style");
+  const bookPreview = document.getElementById("book-preview");
+  const previewTitle = document.getElementById("preview-title");
+  const previewSubtitle = document.getElementById("preview-subtitle");
+
+  // Reader
+  const activeBookTitleEl = document.getElementById("active-book-title");
+  const bookCoverFrame = document.getElementById("book-cover-frame");
+  const bookSpread = document.getElementById("book-spread");
+  const saveStatusEl = document.getElementById("save-status");
+  const pageCounterEl = document.getElementById("page-counter");
+  const btnToggleSpread = document.getElementById("btn-toggle-spread");
+  const pageIndexSidebar = document.getElementById("page-index-sidebar");
+  const pageIndexList = document.getElementById("page-index-list");
+
+  // Toolbar controls
+  const toolPenBtn = document.getElementById("tool-pen");
+  const toolPencilBtn = document.getElementById("tool-pencil");
+  const fontSelect = document.getElementById("font-select");
+  const inkCustomColor = document.getElementById("ink-custom-color");
+  const sizeSelect = document.getElementById("size-select");
+
+  // ==================== UTILIDADES ====================
+  function uid(prefix = "id") {
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  }
+
+  function getActiveBook() {
+    return state.books.find((b) => b.id === state.activeBookId) || null;
+  }
+
+  function getFocusedPage() {
+    const book = getActiveBook();
+    if (!book || !book.pages.length) return null;
+    return (
+      book.pages.find((p) => p.id === state.focusedPageId) ||
+      book.pages[state.currentPageIndex] ||
+      book.pages[0]
+    );
+  }
+
+  function createEmptyPage(index = 1, templatePage = null) {
+    return {
+      id: uid("pag"),
+      title: `Tema ${index}`,
+      content: "",
+      font: templatePage?.font || "Patrick Hand",
+      tool: templatePage?.tool || "pen",
+      inkColor: templatePage?.inkColor || "#1b3b82",
+    };
+  }
+
+  function setSaveStatus(text, isSaving = false) {
+    saveStatusEl.textContent = text;
+    saveStatusEl.style.color = isSaving ? "#f2cf8d" : "#9ce6b8";
+  }
+
+  // ==================== PERSISTENCIA ====================
+  async function initStorage() {
+    try {
+      const health = await fetch("/api/health", { cache: "no-store" });
+      if (health.ok) {
+        state.serverMode = true;
+        storageBadge.textContent = "Guardado en carpeta ✓";
+        storageBadge.classList.remove("local-only");
+
+        const res = await fetch("/api/data", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.books)) {
+            state.books = data.books;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ books: state.books }));
+            return;
+          }
+        }
+      }
+    } catch {
+      // Sin servidor local, usar localStorage
+    }
+
+    state.serverMode = false;
+    storageBadge.textContent = "Modo navegador (usa Exportar)";
+    storageBadge.classList.add("local-only");
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.books)) {
+          state.books = parsed.books;
+          return;
+        }
+      }
+    } catch {
+      // Ignorar datos corruptos
+    }
+
+    state.books = [
+      {
+        id: uid("libro"),
+        title: "Cuaderno de Estudio",
+        subtitle: "Primeros apuntes",
+        coverColor: "#1e3a5f",
+        coverStyle: "cloth",
+        paperStyle: "lined",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        pages: [
+          {
+            id: uid("pag"),
+            title: "Bienvenido a tu Biblioteca",
+            content:
+              "<p>Escribe tus apuntes con apariencia de lapicero o lápiz sobre papel. Puedes cambiar el color de la tinta, resaltar ideas clave y crear tantos libros como necesites.</p>",
+            font: "Patrick Hand",
+            tool: "pen",
+            inkColor: "#1b3b82",
+          },
+        ],
+      },
+    ];
+    persistNow();
+  }
+
+  function scheduleSave() {
+    setSaveStatus("Guardando...", true);
+    clearTimeout(state.saveTimer);
+    state.saveTimer = setTimeout(() => {
+      persistNow();
+    }, 350);
+  }
+
+  async function persistNow() {
+    const payload = { books: state.books };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignorar si localStorage está lleno
+    }
+
+    if (state.serverMode) {
+      try {
+        const res = await fetch("/api/data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error("Error al guardar");
+      } catch {
+        setSaveStatus("Error al guardar en carpeta", true);
+        return;
+      }
+    }
+    setSaveStatus("Guardado ✓", false);
+  }
+
+  // ==================== BIBLIOTECA ====================
+  function renderLibrary() {
+    const query = state.searchQuery.trim().toLowerCase();
+    const filtered = state.books.filter((book) => {
+      if (!query) return true;
+      if (book.title.toLowerCase().includes(query)) return true;
+      if ((book.subtitle || "").toLowerCase().includes(query)) return true;
+      return book.pages.some(
+        (p) =>
+          (p.title || "").toLowerCase().includes(query) ||
+          (p.content || "").toLowerCase().includes(query)
+      );
+    });
+
+    bookshelfContainer.innerHTML = "";
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-library";
+      empty.innerHTML = query
+        ? `<h2>No se encontraron libros para "${escapeHtml(state.searchQuery)}"</h2><p>Prueba con otra palabra o limpia el buscador.</p>`
+        : `<h2>Tu estantería está vacía</h2><p>Haz clic en <b>+ Nuevo Libro</b> para crear tu primer cuaderno de estudio.</p>`;
+      bookshelfContainer.appendChild(empty);
+      return;
+    }
+
+    const booksPerShelf = window.innerWidth >= 1100 ? 5 : window.innerWidth >= 760 ? 3 : 2;
+    for (let i = 0; i < filtered.length; i += booksPerShelf) {
+      const slice = filtered.slice(i, i + booksPerShelf);
+      const shelfRow = document.createElement("section");
+      shelfRow.className = "shelf-row";
+
+      const shelfBooks = document.createElement("div");
+      shelfBooks.className = "shelf-books";
+
+      slice.forEach((book) => {
+        shelfBooks.appendChild(createBookCard(book));
+      });
+
+      const plank = document.createElement("div");
+      plank.className = "shelf-plank";
+
+      shelfRow.appendChild(shelfBooks);
+      shelfRow.appendChild(plank);
+      bookshelfContainer.appendChild(shelfRow);
+    }
+  }
+
+  function createBookCard(book) {
+    const card = document.createElement("article");
+    card.className = "book-card";
+    card.style.backgroundColor = book.coverColor || "#1e3a5f";
+    card.dataset.style = book.coverStyle || "cloth";
+    card.title = `Abrir "${book.title}"`;
+
+    card.innerHTML = `
+      <div class="book-spine-shadow"></div>
+      <div class="book-cover-plate">
+        <span class="book-cover-title">${escapeHtml(book.title)}</span>
+        ${book.subtitle ? `<span class="book-cover-subtitle">${escapeHtml(book.subtitle)}</span>` : ""}
+      </div>
+      <div class="book-card-footer">
+        <span>${book.pages.length} ${book.pages.length === 1 ? "pág." : "págs."}</span>
+        <div class="book-card-actions">
+          <button class="icon-mini-btn btn-edit-book" title="Editar portada/color">✎</button>
+          <button class="icon-mini-btn btn-del-book" title="Eliminar libro">🗑</button>
+        </div>
+      </div>
+      <div class="book-pages-edge"></div>
+    `;
+
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".btn-edit-book")) {
+        e.stopPropagation();
+        openBookModal(book);
+        return;
+      }
+      if (e.target.closest(".btn-del-book")) {
+        e.stopPropagation();
+        deleteBook(book);
+        return;
+      }
+      openBook(book.id);
+    });
+
+    return card;
+  }
+
+  function deleteBook(book) {
+    if (!confirm(`¿Seguro que quieres eliminar el libro "${book.title}" y todas sus páginas?`)) {
+      return;
+    }
+    state.books = state.books.filter((b) => b.id !== book.id);
+    persistNow();
+    renderLibrary();
+  }
+
+  // ==================== MODAL CREAR / EDITAR LIBRO ====================
+  function openBookModal(bookToEdit = null) {
+    state.editingBookId = bookToEdit ? bookToEdit.id : null;
+    modalTitle.textContent = bookToEdit ? "Editar portada del libro" : "Crear nuevo libro";
+
+    inputBookTitle.value = bookToEdit ? bookToEdit.title : "";
+    inputBookSubtitle.value = bookToEdit ? bookToEdit.subtitle || "" : "";
+    const color = bookToEdit ? bookToEdit.coverColor : "#1e3a5f";
+    inputBookColor.value = color;
+    inputCoverStyle.value = bookToEdit ? bookToEdit.coverStyle || "cloth" : "cloth";
+    inputPaperStyle.value = bookToEdit ? bookToEdit.paperStyle || "lined" : "lined";
+
+    syncCoverSwatches(color);
+    updateModalPreview();
+    bookModal.classList.remove("hidden");
+    inputBookTitle.focus();
+  }
+
+  function closeBookModal() {
+    bookModal.classList.add("hidden");
+    state.editingBookId = null;
+  }
+
+  function syncCoverSwatches(color) {
+    document.querySelectorAll(".cover-swatch").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.color.toLowerCase() === color.toLowerCase());
+    });
+  }
+
+  function updateModalPreview() {
+    bookPreview.style.backgroundColor = inputBookColor.value;
+    bookPreview.dataset.style = inputCoverStyle.value;
+    previewTitle.textContent = inputBookTitle.value.trim() || "Nuevo Libro";
+    const sub = inputBookSubtitle.value.trim();
+    previewSubtitle.textContent = sub;
+    previewSubtitle.style.display = sub ? "block" : "none";
+  }
+
+  // ==================== VISTA LIBRO ABIERTO ====================
+  function openBook(bookId) {
+    const book = state.books.find((b) => b.id === bookId);
+    if (!book) return;
+
+    if (!book.pages || book.pages.length === 0) {
+      book.pages = [createEmptyPage(1)];
+    }
+
+    state.activeBookId = book.id;
+    state.currentPageIndex = 0;
+    state.focusedPageId = book.pages[0].id;
+
+    libraryView.classList.remove("active");
+    readerView.classList.add("active");
+
+    activeBookTitleEl.textContent = book.title;
+    bookCoverFrame.style.backgroundColor = book.coverColor || "#1e3a5f";
+    updateSpreadButton();
+    renderReader();
+  }
+
+  function backToLibrary() {
+    persistNow();
+    state.activeBookId = null;
+    readerView.classList.remove("active");
+    libraryView.classList.add("active");
+    renderLibrary();
+  }
+
+  function updateSpreadButton() {
+    btnToggleSpread.textContent = state.spreadMode === 2 ? "Vista: 2 Páginas" : "Vista: 1 Página";
+  }
+
+  function renderReader() {
+    const book = getActiveBook();
+    if (!book) return;
+
+    const total = book.pages.length;
+    if (state.currentPageIndex >= total) {
+      state.currentPageIndex = Math.max(0, total - 1);
+    }
+    if (state.spreadMode === 2 && state.currentPageIndex % 2 === 1) {
+      state.currentPageIndex = Math.max(0, state.currentPageIndex - 1);
+    }
+
+    const pagesToShow =
+      state.spreadMode === 2
+        ? book.pages.slice(state.currentPageIndex, state.currentPageIndex + 2)
+        : [book.pages[state.currentPageIndex]];
+
+    if (!pagesToShow.some((p) => p.id === state.focusedPageId)) {
+      state.focusedPageId = pagesToShow[0].id;
+    }
+
+    bookSpread.classList.toggle("single-page", state.spreadMode === 1 || pagesToShow.length === 1);
+    bookSpread.innerHTML = "";
+
+    pagesToShow.forEach((page, offset) => {
+      const pageNum = state.currentPageIndex + offset + 1;
+      bookSpread.appendChild(createPaperPageElement(book, page, pageNum, total));
+    });
+
+    const firstNum = state.currentPageIndex + 1;
+    const lastNum = state.currentPageIndex + pagesToShow.length;
+    pageCounterEl.textContent =
+      firstNum === lastNum ? `Página ${firstNum} de ${total}` : `Páginas ${firstNum}-${lastNum} de ${total}`;
+
+    document.getElementById("btn-prev-page").disabled = state.currentPageIndex === 0;
+    document.getElementById("btn-next-page").disabled =
+      state.currentPageIndex + state.spreadMode >= total;
+
+    syncToolbarWithFocusedPage();
+    renderPageIndex();
+  }
+
+  function createPaperPageElement(book, page, pageNum, totalPages) {
+    const pageEl = document.createElement("section");
+    pageEl.className = `paper-page ${FONT_CLASS_MAP[page.font] || "font-patrick"}`;
+    pageEl.dataset.paper = book.paperStyle || "lined";
+    pageEl.dataset.tool = page.tool || "pen";
+    pageEl.dataset.pageId = page.id;
+    pageEl.style.color = page.inkColor || "#1b3b82";
+
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.className = "page-title-input";
+    titleInput.placeholder = "Título del tema o sección...";
+    titleInput.value = page.title || "";
+
+    const bodyEditor = document.createElement("div");
+    bodyEditor.className = "page-body-editor";
+    bodyEditor.contentEditable = "true";
+    bodyEditor.spellcheck = true;
+    bodyEditor.innerHTML = page.content || "";
+
+    const footer = document.createElement("div");
+    footer.className = "page-footer";
+    footer.innerHTML = `<span>Página ${pageNum}</span>`;
+
+    if (totalPages > 1) {
+      const delBtn = document.createElement("button");
+      delBtn.className = "btn-delete-page";
+      delBtn.textContent = "Eliminar página";
+      delBtn.addEventListener("click", () => deletePage(page.id));
+      footer.appendChild(delBtn);
+    }
+
+    const markFocused = () => {
+      if (state.focusedPageId !== page.id) {
+        state.focusedPageId = page.id;
+        syncToolbarWithFocusedPage();
+      }
+    };
+
+    titleInput.addEventListener("focus", markFocused);
+    bodyEditor.addEventListener("focus", markFocused);
+
+    titleInput.addEventListener("input", () => {
+      page.title = titleInput.value;
+      book.updatedAt = new Date().toISOString();
+      renderPageIndex();
+      scheduleSave();
+    });
+
+    bodyEditor.addEventListener("input", () => {
+      page.content = bodyEditor.innerHTML;
+      book.updatedAt = new Date().toISOString();
+      scheduleSave();
+    });
+
+    pageEl.appendChild(titleInput);
+    pageEl.appendChild(bodyEditor);
+    pageEl.appendChild(footer);
+    return pageEl;
+  }
+
+  function syncToolbarWithFocusedPage() {
+    const page = getFocusedPage();
+    if (!page) return;
+
+    const tool = page.tool || "pen";
+    toolPenBtn.classList.toggle("active", tool === "pen");
+    toolPencilBtn.classList.toggle("active", tool === "pencil");
+
+    fontSelect.value = page.font || "Patrick Hand";
+
+    const color = (page.inkColor || "#1b3b82").toLowerCase();
+    inkCustomColor.value = color;
+    document.querySelectorAll(".ink-swatch").forEach((sw) => {
+      sw.classList.toggle("active", sw.dataset.color.toLowerCase() === color);
+    });
+  }
+
+  function renderPageIndex() {
+    const book = getActiveBook();
+    if (!book) return;
+    pageIndexList.innerHTML = "";
+
+    book.pages.forEach((p, idx) => {
+      const li = document.createElement("li");
+      li.className = "page-index-item";
+      const isVisible =
+        idx >= state.currentPageIndex && idx < state.currentPageIndex + state.spreadMode;
+      if (isVisible) li.classList.add("active");
+
+      li.textContent = `${idx + 1}. ${p.title?.trim() || "Sin título"}`;
+      li.addEventListener("click", () => {
+        state.currentPageIndex = state.spreadMode === 2 ? idx - (idx % 2) : idx;
+        state.focusedPageId = p.id;
+        renderReader();
+      });
+      pageIndexList.appendChild(li);
+    });
+  }
+
+  function addNewPage() {
+    const book = getActiveBook();
+    if (!book) return;
+    const focused = getFocusedPage();
+    const newPage = createEmptyPage(book.pages.length + 1, focused);
+    book.pages.push(newPage);
+    book.updatedAt = new Date().toISOString();
+
+    const newIdx = book.pages.length - 1;
+    state.currentPageIndex = state.spreadMode === 2 ? newIdx - (newIdx % 2) : newIdx;
+    state.focusedPageId = newPage.id;
+    renderReader();
+    scheduleSave();
+  }
+
+  function deletePage(pageId) {
+    const book = getActiveBook();
+    if (!book || book.pages.length <= 1) return;
+    if (!confirm("¿Eliminar esta página?")) return;
+
+    book.pages = book.pages.filter((p) => p.id !== pageId);
+    book.updatedAt = new Date().toISOString();
+    if (state.currentPageIndex >= book.pages.length) {
+      state.currentPageIndex = Math.max(0, book.pages.length - 1);
+    }
+    renderReader();
+    scheduleSave();
+  }
+
+  // ==================== HERRAMIENTAS DE ESCRITURA ====================
+  function getActiveBodyEditor() {
+    const page = getFocusedPage();
+    if (!page) return null;
+    return document.querySelector(`.paper-page[data-page-id="${page.id}"] .page-body-editor`);
+  }
+
+  function applyCommand(cmd, value = null) {
+    const editor = getActiveBodyEditor();
+    if (!editor) return;
+    editor.focus();
+    document.execCommand(cmd, false, value);
+
+    const page = getFocusedPage();
+    if (page) {
+      page.content = editor.innerHTML;
+      scheduleSave();
+    }
+  }
+
+  function hasTextSelectionInsideEditor(editor) {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return false;
+    return editor.contains(sel.anchorNode);
+  }
+
+  function applyInkColor(color) {
+    const page = getFocusedPage();
+    const editor = getActiveBodyEditor();
+    if (!page) return;
+
+    if (editor && hasTextSelectionInsideEditor(editor)) {
+      applyCommand("foreColor", color);
+    } else {
+      page.inkColor = color;
+      const pageEl = document.querySelector(`.paper-page[data-page-id="${page.id}"]`);
+      if (pageEl) pageEl.style.color = color;
+      scheduleSave();
+    }
+    syncToolbarWithFocusedPage();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // ==================== EVENTOS ====================
+  function bindEvents() {
+    searchInput.addEventListener("input", () => {
+      state.searchQuery = searchInput.value;
+      renderLibrary();
+    });
+
+    document.getElementById("btn-new-book").addEventListener("click", () => openBookModal(null));
+    document.getElementById("btn-close-modal").addEventListener("click", closeBookModal);
+    document.getElementById("btn-cancel-modal").addEventListener("click", closeBookModal);
+
+    bookModal.addEventListener("click", (e) => {
+      if (e.target === bookModal) closeBookModal();
+    });
+
+    inputBookTitle.addEventListener("input", updateModalPreview);
+    inputBookSubtitle.addEventListener("input", updateModalPreview);
+    inputCoverStyle.addEventListener("change", updateModalPreview);
+
+    document.querySelectorAll(".cover-swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        inputBookColor.value = btn.dataset.color;
+        syncCoverSwatches(btn.dataset.color);
+        updateModalPreview();
+      });
+    });
+
+    inputBookColor.addEventListener("input", () => {
+      syncCoverSwatches(inputBookColor.value);
+      updateModalPreview();
+    });
+
+    bookForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = inputBookTitle.value.trim();
+      if (!title) return;
+
+      const subtitle = inputBookSubtitle.value.trim();
+      const coverColor = inputBookColor.value;
+      const coverStyle = inputCoverStyle.value;
+      const paperStyle = inputPaperStyle.value;
+
+      if (state.editingBookId) {
+        const book = state.books.find((b) => b.id === state.editingBookId);
+        if (book) {
+          book.title = title;
+          book.subtitle = subtitle;
+          book.coverColor = coverColor;
+          book.coverStyle = coverStyle;
+          book.paperStyle = paperStyle;
+          book.updatedAt = new Date().toISOString();
+        }
+      } else {
+        state.books.unshift({
+          id: uid("libro"),
+          title,
+          subtitle,
+          coverColor,
+          coverStyle,
+          paperStyle,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          pages: [createEmptyPage(1)],
+        });
+      }
+
+      persistNow();
+      closeBookModal();
+      renderLibrary();
+    });
+
+    // Exportar / Importar
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ books: state.books }, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `biblioteca-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("input-import").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || !Array.isArray(parsed.books)) {
+          alert("El archivo no tiene un formato de biblioteca válido.");
+          return;
+        }
+        if (confirm(`Se cargarán ${parsed.books.length} libro(s) y se reemplazará la vista actual. ¿Continuar?`)) {
+          state.books = parsed.books;
+          await persistNow();
+          renderLibrary();
+        }
+      } catch {
+        alert("No se pudo leer el archivo JSON.");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    // Navegación del lector
+    document.getElementById("btn-back-library").addEventListener("click", backToLibrary);
+    document.getElementById("btn-toggle-index").addEventListener("click", () => {
+      pageIndexSidebar.classList.toggle("hidden");
+    });
+
+    btnToggleSpread.addEventListener("click", () => {
+      state.spreadMode = state.spreadMode === 2 ? 1 : 2;
+      updateSpreadButton();
+      renderReader();
+    });
+
+    document.getElementById("btn-prev-page").addEventListener("click", () => {
+      state.currentPageIndex = Math.max(0, state.currentPageIndex - state.spreadMode);
+      renderReader();
+    });
+
+    document.getElementById("btn-next-page").addEventListener("click", () => {
+      const book = getActiveBook();
+      if (!book) return;
+      if (state.currentPageIndex + state.spreadMode < book.pages.length) {
+        state.currentPageIndex += state.spreadMode;
+        renderReader();
+      }
+    });
+
+    document.getElementById("btn-new-page").addEventListener("click", addNewPage);
+    document.getElementById("btn-add-page-side").addEventListener("click", addNewPage);
+
+    // Trazo: Lapicero / Lápiz
+    [toolPenBtn, toolPencilBtn].forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const page = getFocusedPage();
+        if (!page) return;
+        page.tool = btn.dataset.tool;
+        const pageEl = document.querySelector(`.paper-page[data-page-id="${page.id}"]`);
+        if (pageEl) pageEl.dataset.tool = page.tool;
+        syncToolbarWithFocusedPage();
+        scheduleSave();
+      });
+    });
+
+    // Fuente manuscrita
+    fontSelect.addEventListener("change", () => {
+      const page = getFocusedPage();
+      if (!page) return;
+      page.font = fontSelect.value;
+      const pageEl = document.querySelector(`.paper-page[data-page-id="${page.id}"]`);
+      if (pageEl) {
+        Object.values(FONT_CLASS_MAP).forEach((cls) => pageEl.classList.remove(cls));
+        pageEl.classList.add(FONT_CLASS_MAP[page.font] || "font-patrick");
+      }
+      scheduleSave();
+    });
+
+    // Tinta
+    document.querySelectorAll(".ink-swatch").forEach((sw) => {
+      sw.addEventListener("mousedown", (e) => e.preventDefault());
+      sw.addEventListener("click", () => applyInkColor(sw.dataset.color));
+    });
+
+    inkCustomColor.addEventListener("input", () => applyInkColor(inkCustomColor.value));
+
+    // Resaltador
+    document.querySelectorAll(".hl-swatch").forEach((sw) => {
+      sw.addEventListener("mousedown", (e) => e.preventDefault());
+      sw.addEventListener("click", () => applyCommand("hiliteColor", sw.dataset.hl));
+    });
+
+    const clearHlBtn = document.getElementById("btn-clear-hl");
+    clearHlBtn.addEventListener("mousedown", (e) => e.preventDefault());
+    clearHlBtn.addEventListener("click", () => applyCommand("hiliteColor", "transparent"));
+
+    // Formato normal
+    document.querySelectorAll(".fmt-btn").forEach((btn) => {
+      btn.addEventListener("mousedown", (e) => e.preventDefault());
+      btn.addEventListener("click", () => applyCommand(btn.dataset.cmd));
+    });
+
+    sizeSelect.addEventListener("change", () => {
+      if (!sizeSelect.value) return;
+      applyCommand("fontSize", sizeSelect.value);
+      sizeSelect.value = "";
+    });
+  }
+
+  // ==================== INICIO ====================
+  async function main() {
+    bindEvents();
+    await initStorage();
+    renderLibrary();
+  }
+
+  main();
+})();
