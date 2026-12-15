@@ -1074,6 +1074,20 @@
           alert("El archivo no tiene un formato de biblioteca válido.");
           return;
         }
+        if (parsed.merge === true) {
+          const existingIds = new Set(state.books.map((b) => b.id));
+          const toAdd = parsed.books.filter((b) => b && b.id && !existingIds.has(b.id));
+          if (toAdd.length === 0) {
+            alert("Estas plantillas ya están cargadas en tu biblioteca.");
+            return;
+          }
+          if (confirm(`Se agregarán ${toAdd.length} libro(s) de plantillas sin borrar tus libros actuales. ¿Continuar?`)) {
+            state.books = [...state.books, ...toAdd];
+            await persistNow();
+            renderLibrary();
+          }
+          return;
+        }
         if (confirm(`Se cargarán ${parsed.books.length} libro(s) y se reemplazará la vista actual. ¿Continuar?`)) {
           state.books = parsed.books;
           await persistNow();

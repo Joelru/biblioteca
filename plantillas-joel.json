@@ -1,0 +1,117 @@
+{
+  "merge": true,
+  "books": [
+    {
+      "id": "plantilla-finanzas-joel",
+      "title": "FINANZAS Y DEUDAS",
+      "subtitle": "Control de quincena y salida del hueco",
+      "coverColor": "#1e3a5f",
+      "coverStyle": "executive",
+      "paperStyle": "agenda",
+      "createdAt": "2026-12-15T14:00:00.000Z",
+      "updatedAt": "2026-12-15T14:00:00.000Z",
+      "pages": [
+        {
+          "id": "fin-pag-1",
+          "title": "Mapa del Sueldo ($2.050.000)",
+          "content": "<h3>1. Primero lo obligatorio (base de la casa)</h3><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Arriendo / servicios: $</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Mercado y cosas del bebé (pañales, comida): $</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Transporte / gasolina Gixxer: $</span></div><h3>2. Deudas y compromisos</h3><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Pago mínimo deuda 1: $</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Pago mínimo deuda 2: $</span></div><h3>3. Respiro y avance</h3><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Apartar $50.000 - $100.000 intocables apenas llega el pago</span></div>",
+          "font": "Inter",
+          "tool": "pen",
+          "inkColor": "#1b3b82"
+        },
+        {
+          "id": "fin-pag-2",
+          "title": "Lista Real de Deudas",
+          "content": "<p>Anota cada deuda de menor a mayor. Cada vez que cierres una, márcala aquí para ver tu avance real:</p><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Deuda 1: [Nombre] — Total: $ — Cuota: $</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Deuda 2: [Nombre] — Total: $ — Cuota: $</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Deuda 3: [Nombre] — Total: $ — Cuota: $</span></div><hr><blockquote>Regla: cuando termines de pagar la deuda más pequeña, suma esa cuota a la siguiente. Así se siente el avance rápido.</blockquote>",
+          "font": "Inter",
+          "tool": "pen",
+          "inkColor": "#1e1e24"
+        }
+      ]
+    },
+    {
+      "id": "plantilla-hogar-joel",
+      "title": "HOGAR Y ACUERDOS",
+      "subtitle": "Reglas en casa con mi esposa",
+      "coverColor": "#8c4a27",
+      "coverStyle": "cloth",
+      "paperStyle": "lined",
+      "createdAt": "2026-12-15T14:01:00.000Z",
+      "updatedAt": "2026-12-15T14:01:00.000Z",
+      "pages": [
+        {
+          "id": "hog-pag-1",
+          "title": "Acuerdos de Casa Nueva",
+          "content": "<p>Acuerdos simples para vivir más tranquilos y descansar mejor los dos:</p><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Bloque de orden rápido en casa (15 min en la noche entre los dos)</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Turnos con el bebé para que ambos tengamos 45 min libres al día</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Ningún gasto extra mayor a $30.000 sin avisarnos primero</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Revisión rápida de gastos cada domingo (10 minutos, sin peleas)</span></div>",
+          "font": "Patrick Hand",
+          "tool": "pen",
+          "inkColor": "#1b3b82"
+        },
+        {
+          "id": "hog-pag-2",
+          "title": "Pendientes y Mercado",
+          "content": "<div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Pañales / pañitos</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Proteína, arroz, huevos, avena</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Organizar espacio de escritorio / PC</span></div>",
+          "font": "Patrick Hand",
+          "tool": "pen",
+          "inkColor": "#1b5e3a"
+        }
+      ]
+    },
+    {
+      "id": "plantilla-proyectos-joel",
+      "title": "FINDPETHOUSE & PLAN",
+      "subtitle": "1 avance concreto por semana",
+      "coverColor": "#224a38",
+      "coverStyle": "minimal",
+      "paperStyle": "cornell",
+      "createdAt": "2026-12-15T14:02:00.000Z",
+      "updatedAt": "2026-12-15T14:02:00.000Z",
+      "pages": [
+        {
+          "id": "proy-pag-1",
+          "title": "findpethouse.com — Meta de esta Semana",
+          "content": "<p>No intentes construir todo en un día. Elige <b>1 sola tarea terminable</b> esta semana (bloques de 35-45 min, Lunes/Miércoles/Viernes):</p><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Definir la mejora #1 más importante de findpethouse.com hoy</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Subir el cambio o publicar contenido real esta semana</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Hablar con 3 posibles usuarios / clientes o pedir feedback</span></div><hr><blockquote>Hecho es mejor que perfecto. Un paso terminado vale más que 10 ideas en la cabeza.</blockquote>",
+          "font": "Lora",
+          "tool": "pen",
+          "inkColor": "#1e1e24"
+        },
+        {
+          "id": "proy-pag-2",
+          "title": "Reglas Frías de Trading (USD/JPY - $30)",
+          "content": "<p>El trading es entrenamiento de paciencia, no un cajero automático:</p><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Riesgo máximo por operación: $1.00 - $1.50 USD (no sobreapalancarse)</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Máximo 2 operaciones al día (gane o pierda, cierro gráfico)</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Prohibido operar cansado, estresado o queriendo recuperar una pérdida</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Anotar cada entrada en BITACORAS TRADING antes y después</span></div>",
+          "font": "Inter",
+          "tool": "pen",
+          "inkColor": "#1b3b82"
+        }
+      ]
+    },
+    {
+      "id": "plantilla-energia-joel",
+      "title": "ENERGÍA Y HÁBITOS",
+      "subtitle": "Cuidado personal y victorias diarias",
+      "coverColor": "#26282e",
+      "coverStyle": "spiral",
+      "paperStyle": "dotted",
+      "createdAt": "2026-12-15T14:03:00.000Z",
+      "updatedAt": "2026-12-15T14:03:00.000Z",
+      "pages": [
+        {
+          "id": "ene-pag-1",
+          "title": "Mínimos No Negociables de la Semana",
+          "content": "<p>Para salir del estancamiento primero se recupera el cuerpo y el ánimo:</p><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Corte de pelo + arreglar barba/cara esta semana</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Ejercicio en casa 20 min — Día 1 (flexiones, sentadillas, plancha)</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Ejercicio en casa 20 min — Día 2</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Ejercicio en casa 20 min — Día 3</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">Comer bien y tomar agua todos los días (meta subir sano de 60 kg)</span></div><div class=\"checklist-row\"><input type=\"checkbox\" class=\"paper-checkbox\" contenteditable=\"false\"><span class=\"checklist-text\">1 hora libre en el PC (jugar o ver serie/película sin culpa)</span></div>",
+          "font": "Patrick Hand",
+          "tool": "pen",
+          "inkColor": "#1b3b82"
+        },
+        {
+          "id": "ene-pag-2",
+          "title": "Registro de Victorias Pequeñas",
+          "content": "<p>Cada noche anota <b>1 sola cosa</b> que sí lograste hoy (aunque sea pequeña). Así entrenas la mente para ver progreso:</p><ul><li><b>Hoy:</b> </li></ul>",
+          "font": "Patrick Hand",
+          "tool": "pen",
+          "inkColor": "#1b5e3a"
+        }
+      ]
+    }
+  ]
+}
